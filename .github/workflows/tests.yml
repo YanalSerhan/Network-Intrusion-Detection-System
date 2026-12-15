@@ -15,10 +15,44 @@ concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   pytest:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+
+    strategy:
+      # One version failing should not hide the other's result.
+      fail-fast: false
+      matrix:
+        # Both versions the package's classifiers claim. Claiming one CI does
+        # not exercise is worse than claiming none: it is a promise with
+        # nothing behind it.
+        python-version: ["3.12", "3.13"]
+
+    services:
+      postgres:
+        # The backend production runs on. Without it the PostgreSQL tests skip
+        # on every push and the backend is exercised on the day someone
+        # deploys, which is the wrong day.
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: defender
+          # Deliberately awkward. `@` separates credentials from host in a
+          # URL and `%` starts an escape, so this password is what proves the
+          # components are passed separately rather than interpolated — the
+          # bug that parsed into host `pw@localhost` and reported a DNS error.
+          POSTGRES_PASSWORD: p%ss@word
+          POSTGRES_DB: network_defender
+        options: >-
+          --health-cmd "pg_isready -U defender -d network_defender"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+        ports:
+          - 5432:5432
 
     steps:
       - uses: actions/checkout@v4
@@ -31,18 +65,32 @@ jobs:
       - name: Install dependencies
         # --frozen fails rather than re-resolving, so a stale uv.lock is caught
         # here instead of quietly testing versions nobody pinned.
-        run: uv sync --all-groups --frozen
+        # --all-extras brings the PostgreSQL driver the service above needs.
+        run: uv sync --all-groups --all-extras --frozen --python ${{ matrix.python-version }}
 
       - name: Run the test suite
         # The coverage gate (fail_under = 85) lives in pyproject.toml, so it
         # applies identically here and on a developer's machine.
+        env:
+          ND_TEST_POSTGRES_URL: postgresql://defender:p%25ss%40word@localhost:5432/network_defender
         run: uv run pytest
+
+      - name: Confirm the PostgreSQL tests actually ran
+        # A skipped test is a green test. Without this, a typo'd service name
+        # or a missing driver would silently return the suite to SQLite-only
+        # and nothing would say so.
+        #
+        # Parsed rather than grepped: the first version of this step matched
+        # `<skipped .../>` against a tag that is not self-closing, and against
+        # a classname that sits on the parent element, so it could never have
+        # fired. A check that cannot fail is worse than no check.
+        run: uv run python scripts/ci/assert_postgres_ran.py reports/junit.xml
 
       - name: Publish the coverage summary
         if: always()
         run: |
           {
-            echo "### Coverage"
+            echo "### Coverage (Python ${{ matrix.python-version }})"
             echo ""
             uv run coverage report --format=markdown
           } >> "$GITHUB_STEP_SUMMARY"
@@ -52,7 +100,29 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-reports
+          name: test-reports-py${{ matrix.python-version }}
           path: reports/
           retention-days: 30
           if-no-files-found: error
+
+  performance:
+    # Not in the matrix: these assert throughput floors, and running two at
+    # once on a shared runner makes them flap. One version, one at a time.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --all-groups --all-extras --frozen
+
+      - name: Run the performance floors
+        # Deliberately generous floors; see docs/TESTING.md. These catch an
+        # order-of-magnitude regression, not a 30% one.
+        run: uv run pytest -m performance --no-cov

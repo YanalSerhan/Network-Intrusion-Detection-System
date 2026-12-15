@@ -377,10 +377,10 @@
 
 - [x] Create workflow: run Ruff lint on every push/PR — today it runs only in the pre-commit hooks, so it is enforced on whoever installed them and a lint failure reaches review
 - [x] Create workflow: run MyPy type checks — same gap as Ruff above
-- [ ] Create workflow: run full test suite with coverage gate (≥85%)
-- [ ] Create workflow: run security checks (dependency audit, secrets scan)
+- [x] Create workflow: run full test suite with coverage gate (≥85%)
+- [x] Create workflow: run security checks (dependency audit, secrets scan)
 - [ ] Create workflow: build Docker image and verify it starts successfully
-- [ ] Configure workflow to run on multiple Python versions (3.12, 3.13) if feasible
+- [x] Configure workflow to run on multiple Python versions (3.12, 3.13) if feasible
 - [ ] Publish coverage badge and CI status badge to `README.md`
 - [ ] Gate PR merges on all checks passing (branch protection rule)
 
