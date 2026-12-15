@@ -23,7 +23,7 @@ from network_defender.shared.rate_limit_models import RateLimitConfig
 from tests.fixtures.alerts import detection, packet, rule  # noqa: F401
 from tests.fixtures.api import client, seeded_alert, seeded_rules  # noqa: F401
 from tests.fixtures.capture import capture_config, service  # noqa: F401
-from tests.fixtures.dashboard import built_dashboard  # noqa: F401
+from tests.fixtures.dashboard import built_dashboard, dashboard_client  # noqa: F401
 from tests.fixtures.database import (  # noqa: F401
     alert_repo,
     engine,

@@ -86,6 +86,16 @@ class DashboardConfig(BaseModel):
     host: str = Field(default="0.0.0.0", description="Bind host.")
     port: int = Field(default=3000, description="Bind port.")
     default_theme: str = Field(default="dark", description="Default UI theme.")
+    static_dir: str | None = Field(
+        default=None,
+        description=(
+            "Directory holding the built dashboard. Defaults to api/static/ "
+            "inside the package, which is where Vite writes it from a "
+            "checkout. A container builds the dashboard in its own stage and "
+            "points this at the result, because build output does not belong "
+            "in a wheel and was silently absent from every one."
+        ),
+    )
 
 
 class AppConfig(BaseModel):

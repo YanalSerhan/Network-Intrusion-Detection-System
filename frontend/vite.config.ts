@@ -1,6 +1,10 @@
 /**
  * Vite build configuration.
  *
+ * Exported as a function rather than an object so the build can see its mode:
+ * `vite build` runs in production mode and drops source maps, while a
+ * development build keeps them.
+ *
  * The bundle is emitted into the FastAPI package so the API serves the SPA
  * directly. That keeps the deployment to a single container with no CORS
  * configuration and no second port to expose.
@@ -14,13 +18,18 @@ import { defineConfig } from "vite";
 
 const API_TARGET = "http://127.0.0.1:8000";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react()],
   base: "/dashboard/",
   build: {
     outDir: "../src/network_defender/api/static",
     emptyOutDir: true,
-    sourcemap: true,
+    // Not in production. A source map is the TypeScript source, and these
+    // came to 3.4 MB against 630 kB of actual bundle — served to anyone who
+    // opens the console of a security tool, and five times the deploy size
+    // for it. Debugging happens against `vite dev`, which has maps whatever
+    // this says.
+    sourcemap: mode !== "production",
     // Vite emits the module-preload polyfill as an *inline* script, which the
     // API's Content-Security-Policy refuses to execute — script-src has no
     // 'unsafe-inline' on purpose. Every browser this dashboard targets
@@ -47,4 +56,4 @@ export default defineConfig({
       "/ws": { target: API_TARGET, ws: true, changeOrigin: true },
     },
   },
-});
+}));

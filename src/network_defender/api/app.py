@@ -37,10 +37,12 @@ from network_defender.api.routers import (
     rules,
     statistics,
 )
+from network_defender.api.routers.dashboard_files import resolve_static_dir
 from network_defender.api.security_headers import SecurityHeadersMiddleware
 from network_defender.constants import API_PREFIX, API_TITLE, PROJECT_VERSION
 from network_defender.observability import setup_logging
 from network_defender.sdk.sdk import NetworkDefenderSDK
+from network_defender.shared.config import load_app_config
 
 DESCRIPTION = """
 REST API for **Network Defender**, a modular Python network intrusion
@@ -88,18 +90,26 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         sdk.stop_readonly()
 
 
-def create_app(sdk: NetworkDefenderSDK | None = None) -> FastAPI:
+def create_app(
+    sdk: NetworkDefenderSDK | None = None, static_dir: str | None = None
+) -> FastAPI:
     """
     Build the FastAPI application.
 
     Args:
-        sdk: Pre-built SDK to use instead of constructing one. Tests inject a
-            fixture-configured instance; passing one disables the lifespan so
-            the caller keeps control of the service lifecycle.
+        sdk:        Pre-built SDK to use instead of constructing one. Tests
+                    inject a fixture-configured instance; passing one disables
+                    the lifespan so the caller keeps control of the service
+                    lifecycle.
+        static_dir: Where the built dashboard lives. Defaults to
+                    `dashboard.static_dir` from configuration, and to the
+                    packaged location when that is unset.
 
     Returns:
         A configured FastAPI application.
     """
+    if static_dir is None:
+        static_dir = load_app_config().dashboard.static_dir
     app = FastAPI(
         title=API_TITLE,
         description=DESCRIPTION,
@@ -130,6 +140,9 @@ def create_app(sdk: NetworkDefenderSDK | None = None) -> FastAPI:
     # The live socket and the dashboard sit outside /api/v1: one is a transport,
     # the other a user interface, and neither is part of the data contract.
     app.include_router(live.router)
-    app.include_router(dashboard.router)
+    # Resolved once, here, rather than per request: where the built dashboard
+    # lives is a deployment setting, and a container points it at the stage
+    # that built it.
+    app.include_router(dashboard.build_router(resolve_static_dir(static_dir)))
 
     return app
