@@ -1,0 +1,107 @@
+# Development stack: a sensor, the API and a database.
+#
+# Three services, not four. The dashboard is not one: the API serves it from
+# /dashboard, built into the image, so there is no second port to expose and
+# no CORS configuration to get wrong. Adding an nginx in front would add a
+# component whose only job is to be a different bug.
+#
+#   docker compose up --build
+#   open http://localhost:8000/dashboard
+#
+# Production is a separate overlay; see docker-compose.prod.yml. Everything
+# here that would be wrong in production is marked.
+
+name: network-defender
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: Dockerfile
+  # One image, two roles. Built once by the sensor service and reused, so a
+  # `compose up` does not build the same layers twice.
+  image: network-defender:dev
+  environment: &app-env
+    # The password is in the file on purpose: this is a throwaway development
+    # database on a private network. The production overlay reads it from the
+    # environment instead, and documents why.
+    DATABASE_URL: postgresql://defender:defender@database:5432/network_defender
+    # Enrichment reaches out to third parties, which a development stack
+    # should not do on every alert: it burns a rate-limit budget on test
+    # traffic and tells ip-api.com about addresses from a pcap.
+    ND__THREAT_INTEL__ENABLED: "false"
+  depends_on:
+    database:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: defender
+      POSTGRES_PASSWORD: defender
+      POSTGRES_DB: network_defender
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      # `pg_isready` alone returns true while the server is still running its
+      # initialisation scripts, so the first migration can arrive before the
+      # database it names exists. Naming the database and the user is what
+      # makes this a readiness check rather than a liveness one.
+      test: ["CMD-SHELL", "pg_isready -U defender -d network_defender"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    # Exposed in development so a developer can point psql or a GUI at it.
+    # The production overlay removes this: nothing outside the stack needs it.
+    ports:
+      - "127.0.0.1:5432:5432"
+    restart: unless-stopped
+
+  api:
+    <<: *app
+    command: ["api"]
+    ports:
+      - "8000:8000"
+    healthcheck:
+      # Liveness, not readiness: this asks whether the process is answering,
+      # and must not depend on the database, or a database blip would restart
+      # an API that is working correctly and reporting the outage.
+      test:
+        - CMD-SHELL
+        - >-
+          python -c "import urllib.request,sys;
+          sys.exit(0 if urllib.request.urlopen(
+          'http://127.0.0.1:8000/api/v1/health/live', timeout=3).status == 200 else 1)"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  sensor:
+    <<: *app
+    command: ["sensor"]
+    environment:
+      <<: *app-env
+      # Which interface to watch. `host` network mode means this is an
+      # interface on the host, not a Docker bridge: a container on a bridge
+      # network sees only its own traffic, which makes a network IDS watching
+      # it pointless. This is the one service that needs the host's network.
+      ND__CAPTURE__INTERFACE: ${ND_CAPTURE_INTERFACE:-eth0}
+    network_mode: host
+    # The whole reason this service is privileged at all. NET_RAW opens the
+    # packet socket; NET_ADMIN puts the interface into promiscuous mode. Both
+    # are added to a container that has dropped everything else, rather than
+    # the service running privileged.
+    cap_drop: ["ALL"]
+    cap_add: ["NET_RAW", "NET_ADMIN"]
+    # No health check: the sensor serves nothing. Whether it is working is a
+    # question about packet counters, which /api/v1/health answers via the
+    # API service against the same database.
+    depends_on:
+      database:
+        condition: service_healthy
+
+volumes:
+  database:
