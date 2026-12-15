@@ -46,8 +46,8 @@ from starlette.responses import Response
 
 from network_defender.api.routers.dashboard_files import (
     PACKAGED_STATIC_DIR,
-    contained_file,
     _not_built,
+    contained_file,
 )
 
 #: One year, the maximum meaningful value; safe only because filenames are

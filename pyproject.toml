@@ -72,6 +72,13 @@ Documentation = "https://github.com/YanalSerhan/Network-Intrusion-Detection-Syst
 Changelog = "https://github.com/YanalSerhan/Network-Intrusion-Detection-System/blob/main/CHANGELOG.md"
 Issues = "https://github.com/YanalSerhan/Network-Intrusion-Detection-System/issues"
 
+# PostgreSQL is what a real deployment should run; SQLite is the default
+# because a single sensor on a quiet segment does not need a server, and
+# because `uv sync` for a contributor should not compile a database driver.
+# The production container installs this extra.
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2"]
+
 [dependency-groups]
 dev = [
     "pytest>=8.2.2",
@@ -85,6 +92,9 @@ dev = [
     # packaging-metadata suite imports it directly: a test that depends on
     # someone else's dependency breaks when they drop it.
     "packaging>=24.0",
+    # The suite exercises PostgreSQL where one is reachable; without the
+    # driver those tests would skip on the one backend production uses.
+    "psycopg[binary]>=3.2",
 ]
 research = [
     "jupyterlab>=4.6.3",

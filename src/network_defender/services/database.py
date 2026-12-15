@@ -12,11 +12,7 @@ cause surfaces several frames down a stack trace.
 
 from typing import Any
 
-from network_defender.database.engine import (
-    create_db_engine,
-    create_session_factory,
-    resolve_database_url,
-)
+from network_defender.database.engine import create_db_engine, create_session_factory
 from network_defender.database.migrations import current_revision, upgrade_to_head
 from network_defender.database.repositories import (
     PacketRepository,
@@ -26,6 +22,7 @@ from network_defender.database.repositories import (
     ThreatIntelCacheRepository,
 )
 from network_defender.database.retention import RetentionPolicy, RetentionService
+from network_defender.database.urls import resolve_database_url
 from network_defender.shared.base import BaseService
 from network_defender.shared.config_models import DatabaseConfig
 

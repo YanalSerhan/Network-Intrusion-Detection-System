@@ -22,53 +22,32 @@ dialect is SQLite:
 
 from collections.abc import Iterator
 from contextlib import contextmanager
-from pathlib import Path
 from typing import Any
 
 from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 
+from network_defender.database.urls import (
+    ensure_parent_directory,
+    resolve_database_url,
+)
 from network_defender.shared.config_models import DatabaseConfig
-from network_defender.shared.paths import resolve_project_path
-from network_defender.shared.secrets import get_secret
-
-SQLITE_PREFIX = "sqlite:///"
-MEMORY_URL = "sqlite://"
 
 
-def resolve_database_url(config: DatabaseConfig) -> str:
-    """
-    Return the database URL, preferring the configured environment variable.
-
-    Relative SQLite paths are anchored to the project root so the database
-    lands in the same place regardless of the working directory.
-
-    Args:
-        config: Validated database configuration.
-
-    Returns:
-        A SQLAlchemy connection URL.
-    """
-    url = get_secret(config.url_env_var) or config.default_url
-
-    if url.startswith(SQLITE_PREFIX):
-        raw_path = url[len(SQLITE_PREFIX) :]
-        if raw_path and not raw_path.startswith("/"):
-            return f"{SQLITE_PREFIX}{resolve_project_path(raw_path)}"
-    return url
-
-
-def create_db_engine(config: DatabaseConfig) -> Engine:
+def create_db_engine(config: DatabaseConfig, url: str | None = None) -> Engine:
     """
     Build an engine for the configured database.
 
     Args:
         config: Validated database configuration.
+        url:    Connect here instead of the configured URL. Migrations pass
+                the database they were told to migrate, which must not be
+                overridden by DATABASE_URL from the surrounding environment.
 
     Returns:
         A configured SQLAlchemy Engine.
     """
-    url = resolve_database_url(config)
+    url = url or resolve_database_url(config)
     kwargs: dict[str, Any] = {"echo": config.echo, "future": True}
 
     if url.startswith("sqlite"):
@@ -78,7 +57,7 @@ def create_db_engine(config: DatabaseConfig) -> Engine:
 
     if engine.dialect.name == "sqlite":
         _enable_sqlite_foreign_keys(engine)
-        _ensure_parent_directory(url)
+        ensure_parent_directory(url)
     return engine
 
 
@@ -90,15 +69,6 @@ def _enable_sqlite_foreign_keys(engine: Engine) -> None:
         cursor = dbapi_connection.cursor()
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.close()
-
-
-def _ensure_parent_directory(url: str) -> None:
-    """Create the directory holding a file-backed SQLite database."""
-    if url in (MEMORY_URL, f"{SQLITE_PREFIX}:memory:"):
-        return
-    path = Path(url[len(SQLITE_PREFIX) :])
-    if path.parent and not path.parent.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
 
 
 def create_session_factory(engine: Engine) -> sessionmaker[Session]:

@@ -2,7 +2,12 @@
 Programmatic migration control.
 
 Data Setup:  Locates alembic.ini and migrations/ relative to the project root.
-Data Input:  A database URL (defaults to the configured one).
+Data Input:  A database URL (defaults to the configured one). Passing one
+             targets that database: `migrations/env.py` prefers the URL in
+             the config it is handed over the one in config/setup.json, which
+             it did not before -- the parameter documented as "used by tests
+             to target a temporary database" did nothing, and every migration
+             went wherever DATABASE_URL pointed.
 Data Output: Schema brought to the latest revision.
 
 Why programmatic
@@ -42,7 +47,13 @@ def build_alembic_config(database_url: str | None = None) -> Config:
     config = Config(str(ALEMBIC_INI))
     config.set_main_option("script_location", str(MIGRATIONS_DIR))
     if database_url is not None:
-        config.set_main_option("sqlalchemy.url", database_url)
+        # Alembic keeps options in a ConfigParser, which reads `%` as the start
+        # of an interpolation. A password containing `@` is percent-encoded as
+        # `%40` by every URL spec, so a generated cloud password raises
+        # ValueError from inside configparser -- at boot, since migrations run
+        # on service start, and several frames below anything naming a
+        # database. Doubling it is how ConfigParser is told to mean a literal.
+        config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
     return config
 
 

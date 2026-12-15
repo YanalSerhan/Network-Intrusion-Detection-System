@@ -5,15 +5,12 @@ from pathlib import Path
 import pytest
 from sqlalchemy import inspect
 
-from network_defender.database.engine import (
-    create_db_engine,
-    create_session_factory,
-    resolve_database_url,
-)
+from network_defender.database.engine import create_db_engine, create_session_factory
 from network_defender.database.migrations import current_revision, upgrade_to_head
 from network_defender.database.repositories import (
     SqlAlchemyAlertRepository,
 )
+from network_defender.database.urls import resolve_database_url
 from network_defender.shared.config_models import DatabaseConfig
 from network_defender.shared.paths import PROJECT_ROOT
 from tests.fixtures.builders import make_alert

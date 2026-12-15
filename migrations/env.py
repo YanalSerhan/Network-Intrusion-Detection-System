@@ -36,12 +36,28 @@ def _database_config() -> object:
     return load_app_config().database
 
 
+def _configured_url() -> str:
+    """
+    Return the URL to migrate, preferring the one this invocation was given.
+
+    `build_alembic_config(url)` sets `sqlalchemy.url` precisely so a caller can
+    name a database. This module used to ignore it and build an engine from
+    config/setup.json, so that argument did nothing and every migration went
+    wherever DATABASE_URL pointed. It was invisible because the suite sets
+    DATABASE_URL to the same temporary database it passes in.
+    """
+    from network_defender.database.urls import normalise_driver, resolve_database_url
+
+    override = config.get_main_option("sqlalchemy.url")
+    if override:
+        return normalise_driver(override)
+    return resolve_database_url(_database_config())  # type: ignore[arg-type]
+
+
 def run_migrations_offline() -> None:
     """Emit SQL to stdout without connecting, for review or manual application."""
-    from network_defender.database.engine import resolve_database_url
-
     context.configure(
-        url=resolve_database_url(_database_config()),  # type: ignore[arg-type]
+        url=_configured_url(),
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
@@ -53,7 +69,7 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     """Apply migrations against a live connection."""
-    engine = create_db_engine(_database_config())  # type: ignore[arg-type]
+    engine = create_db_engine(_database_config(), _configured_url())  # type: ignore[arg-type]
 
     with engine.connect() as connection:
         context.configure(

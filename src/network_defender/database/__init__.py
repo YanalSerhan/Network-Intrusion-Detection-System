@@ -14,7 +14,6 @@ from network_defender.database.base import Base
 from network_defender.database.engine import (
     create_db_engine,
     create_session_factory,
-    resolve_database_url,
     session_scope,
 )
 from network_defender.database.models import AlertRecord, PacketRecord, RuleRecord
