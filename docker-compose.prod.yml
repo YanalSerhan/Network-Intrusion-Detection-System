@@ -1,0 +1,121 @@
+# Production overlay. Applied on top of docker-compose.yml:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# An overlay rather than a second full file, so the two stacks cannot drift
+# into running different software. What changes here is everything the
+# development stack is deliberately careless about: secrets, exposure,
+# filesystem writability, and what happens when something dies at 3am.
+#
+# Required in the environment (see docs/DEPLOYMENT.md):
+#   POSTGRES_PASSWORD   the database password; no default on purpose. Passed
+#                       to the application as DATABASE_PASSWORD rather than
+#                       interpolated into a URL, because a password
+#                       containing @ or % silently produces a URL that parses
+#                       into the wrong host.
+#   ND_CAPTURE_INTERFACE  the interface to watch
+#   API_KEY             enables authentication; unset means unauthenticated
+#   ABUSEIPDB_API_KEY   optional; that provider is skipped without it
+
+name: network-defender
+
+x-hardening: &hardening
+  # The image already runs as UID 10001. These stop the container from being
+  # able to change that: a process that cannot gain privileges cannot use a
+  # setuid binary it finds in a base image to become root.
+  security_opt:
+    - no-new-privileges:true
+  read_only: true
+  # read_only makes / immutable, so everything that must be writable is named.
+  # Being able to list them is the point: anything not here is a bug, and a
+  # process writing somewhere unexpected fails loudly instead of leaving state
+  # nobody knows about.
+  tmpfs:
+    - /tmp:size=64m,mode=1777
+  restart: always
+  logging:
+    # Without a cap, a chatty container fills the host disk and takes the
+    # database down with it. This is the one failure mode where the monitoring
+    # system causes the outage.
+    driver: json-file
+    options:
+      max-size: "20m"
+      max-file: "5"
+
+services:
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: defender
+      # No default. An unset variable here fails the stack at start; a default
+      # would mean a production database reachable with a password printed in
+      # a public repository.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: network_defender
+    # No ports. The development stack publishes 5432 for psql; in production
+    # nothing outside the stack has any business reaching the database, and
+    # the two application services reach it over the internal network.
+    ports: !override []
+    security_opt:
+      - no-new-privileges:true
+    restart: always
+    # Not read_only: Postgres writes its data directory, and its own image
+    # already drops to the postgres user.
+    volumes:
+      - database:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  api:
+    <<: *hardening
+    environment:
+      DATABASE_HOST: database
+      DATABASE_PORT: "5432"
+      DATABASE_NAME: network_defender
+      DATABASE_USER: defender
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      API_KEY: ${API_KEY:-}
+      ABUSEIPDB_API_KEY: ${ABUSEIPDB_API_KEY:-}
+      ND__API__RELOAD: "false"
+    # Bound to the loopback interface. The API has one API key and no roles,
+    # so it belongs behind a reverse proxy that terminates TLS and does
+    # authentication properly -- see docs/THREAT_MODEL.md, which says so in
+    # more detail. Publishing it on 0.0.0.0 would put an all-or-nothing key on
+    # the internet.
+    ports: !override
+      - "127.0.0.1:8000:8000"
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+
+  sensor:
+    <<: *hardening
+    environment:
+      DATABASE_HOST: database
+      DATABASE_PORT: "5432"
+      DATABASE_NAME: network_defender
+      DATABASE_USER: defender
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      ABUSEIPDB_API_KEY: ${ABUSEIPDB_API_KEY:-}
+      ND__CAPTURE__INTERFACE: ${ND_CAPTURE_INTERFACE:?set ND_CAPTURE_INTERFACE}
+    network_mode: host
+    cap_drop: ["ALL"]
+    cap_add: ["NET_RAW", "NET_ADMIN"]
+    deploy:
+      resources:
+        limits:
+          # A flood is the input this service is built to survive. The limit is
+          # what stops a flood it cannot keep up with from becoming an
+          # out-of-memory event on the host it is protecting.
+          memory: 1g
+
+volumes:
+  database:

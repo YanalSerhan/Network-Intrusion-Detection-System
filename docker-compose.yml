@@ -21,10 +21,17 @@ x-app: &app
   # `compose up` does not build the same layers twice.
   image: network-defender:dev
   environment: &app-env
-    # The password is in the file on purpose: this is a throwaway development
-    # database on a private network. The production overlay reads it from the
-    # environment instead, and documents why.
-    DATABASE_URL: postgresql://defender:defender@database:5432/network_defender
+    # Components, not a URL. A password cannot be safely interpolated into
+    # one: `s3cr%t@pw` concatenated into postgresql://user:PASSWORD@host/db
+    # parses without error into host `pw@host`, and the operator sees "could
+    # not translate host name". The application assembles the URL with
+    # SQLAlchemy, which encodes each part. The password being in the file is
+    # fine here and only here: a throwaway database on a private network.
+    DATABASE_HOST: database
+    DATABASE_PORT: "5432"
+    DATABASE_NAME: network_defender
+    DATABASE_USER: defender
+    DATABASE_PASSWORD: defender
     # Enrichment reaches out to third parties, which a development stack
     # should not do on every alert: it burns a rate-limit budget on test
     # traffic and tells ip-api.com about addresses from a pcap.
