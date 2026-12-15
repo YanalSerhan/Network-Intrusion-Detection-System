@@ -7,6 +7,7 @@ from network_defender.shared.config_env import (
     apply_overrides,
     collect_overrides,
 )
+from network_defender.shared.config_errors import ConfigurationError
 from network_defender.shared.config_models import AppConfig
 
 # --------------------------------------------------------------------------
@@ -70,14 +71,46 @@ def test_lists_accept_comma_separated_values() -> None:
     assert overrides["threat_intel"]["providers"] == ["whois", "ip_api_geo"]
 
 
-def test_unknown_sections_are_collected_for_validation_to_reject() -> None:
-    overrides = collect_overrides(AppConfig, {"ND__NOSUCH__KEY": "value"})
-    assert overrides == {"nosuch": {"key": "value"}}
+def test_a_variable_naming_nothing_is_refused() -> None:
+    """
+    An override that matches no field must fail rather than vanish.
+
+    This test used to assert the opposite, and its name gave the reason away:
+    "collected for validation to reject". Validation never rejected it. The
+    override was collected, merged, and silently dropped by Pydantic, which
+    does not forbid extra keys — so `ND__CAPUTRE__INTERFACE` left the sensor
+    on the wrong interface with no error anywhere.
+    """
+    with pytest.raises(ConfigurationError, match="does not name any configuration field"):
+        collect_overrides(AppConfig, {"ND__NOSUCH__KEY": "value"})
 
 
-def test_deeper_paths_are_ignored() -> None:
-    """The schema is two levels; accepting more would imply support."""
-    assert collect_overrides(AppConfig, {"ND__A__B__C": "x"}) == {}
+def test_a_path_deeper_than_the_schema_is_refused() -> None:
+    """The schema is two levels; ignoring a third implied support for it."""
+    with pytest.raises(ConfigurationError):
+        collect_overrides(AppConfig, {"ND__A__B__C": "x"})
+
+
+@pytest.mark.parametrize(
+    ("typo", "intended"),
+    [
+        ("ND__CAPUTRE__INTERFACE", "ND__CAPTURE__INTERFACE"),
+        ("ND__CAPTURE__INTERFCE", "ND__CAPTURE__INTERFACE"),
+        ("ND__API__PROT", "ND__API__PORT"),
+    ],
+)
+def test_a_near_miss_is_told_what_it_nearly_was(typo: str, intended: str) -> None:
+    """At 3am, in a container, the suggestion is the whole value of the check."""
+    with pytest.raises(ConfigurationError, match=f"Did you mean {intended}"):
+        collect_overrides(AppConfig, {typo: "x"})
+
+
+def test_unrelated_variables_are_left_alone() -> None:
+    """A shared container environment is full of names this does not own."""
+    overrides = collect_overrides(
+        AppConfig, {"PATH": "/usr/bin", "DATABASE_URL": "sqlite://", "HOME": "/root"}
+    )
+    assert overrides == {}
 
 # --------------------------------------------------------------------------
 # Merging

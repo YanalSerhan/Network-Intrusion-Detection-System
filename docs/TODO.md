@@ -362,13 +362,13 @@
 
 ## Milestone 17 — Docker & Deployment
 
-- [ ] Write `Dockerfile` for the application (multi-stage build)
-- [ ] Write `docker-compose.yml` for development (app + DB + dashboard)
-- [ ] Write a separate production Docker Compose overlay (Postgres, hardened settings)
-- [ ] Ensure containers run with least-privilege (non-root user, minimal base image)
-- [ ] Ensure capture container has correct network capabilities (`NET_RAW`, `NET_ADMIN`) scoped minimally
-- [ ] Document environment variables required for each deployment mode
-- [ ] Add health checks to Docker Compose services
+- [x] Write `Dockerfile` for the application (multi-stage build)
+- [x] Write `docker-compose.yml` for development (app + DB + dashboard)
+- [x] Write a separate production Docker Compose overlay (Postgres, hardened settings)
+- [x] Ensure containers run with least-privilege (non-root user, minimal base image)
+- [x] Ensure capture container has correct network capabilities (`NET_RAW`, `NET_ADMIN`) scoped minimally
+- [x] Document environment variables required for each deployment mode
+- [x] Add health checks to Docker Compose services
 - [ ] Test full stack startup via `docker compose up` end-to-end
 
 ---

@@ -22,6 +22,8 @@ from typing import Any
 from pydantic import BaseModel
 
 from network_defender.shared.config_coerce import coerce, field_annotation
+from network_defender.shared.config_errors import ConfigurationError
+from network_defender.shared.config_names import unknown_name_message, valid_names
 
 #: Prefix marking an override. Namespaced so unrelated variables in a shared
 #: container environment cannot collide with configuration.
@@ -44,24 +46,37 @@ def collect_overrides(
 
     Returns:
         A nested dict such as `{"capture": {"interface": "eth1"}}`.
+
+    Raises:
+        ConfigurationError: If a variable names no configuration field. A
+            typo'd override used to be collected and dropped, which left an
+            operator with a value they had set, believed, and that nothing
+            read -- in a container, where these variables are the only way to
+            configure anything.
     """
     source = environ if environ is not None else dict(os.environ)
+    known = valid_names(model, ENV_PREFIX, ENV_SEPARATOR)
     overrides: dict[str, Any] = {}
 
-    for name, raw in source.items():
+    for name, raw in sorted(source.items()):
         if not name.startswith(ENV_PREFIX):
             continue
+        if name.upper() not in known:
+            # Covers a misspelt section, a misspelt key, and a path deeper
+            # than the two levels this schema has -- all of which were
+            # previously ignored, and none of which an operator meant.
+            raise ConfigurationError(unknown_name_message(name, known))
 
         path = name[len(ENV_PREFIX) :].lower().split(ENV_SEPARATOR)
         if len(path) == 1:
-            overrides[path[0]] = raw
-        elif len(path) == _SECTION_AND_KEY:
+            # A top-level scalar such as `rules_dir`; its type comes straight
+            # off the model rather than through a section.
+            overrides[path[0]] = coerce(raw, model.model_fields[path[0]].annotation)
+        else:
             section, key = path
             overrides.setdefault(section, {})[key] = coerce(
                 raw, field_annotation(model, section, key)
             )
-        # Deeper paths are ignored: the schema is two levels, and silently
-        # accepting `ND__A__B__C` would imply support that does not exist.
 
     return overrides
 
