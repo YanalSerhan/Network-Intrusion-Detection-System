@@ -375,8 +375,8 @@
 
 ## Milestone 18 — CI/CD (GitHub Actions)
 
-- [ ] Create workflow: run Ruff lint on every push/PR — today it runs only in the pre-commit hooks, so it is enforced on whoever installed them and a lint failure reaches review
-- [ ] Create workflow: run MyPy type checks — same gap as Ruff above
+- [x] Create workflow: run Ruff lint on every push/PR — today it runs only in the pre-commit hooks, so it is enforced on whoever installed them and a lint failure reaches review
+- [x] Create workflow: run MyPy type checks — same gap as Ruff above
 - [ ] Create workflow: run full test suite with coverage gate (≥85%)
 - [ ] Create workflow: run security checks (dependency audit, secrets scan)
 - [ ] Create workflow: build Docker image and verify it starts successfully
