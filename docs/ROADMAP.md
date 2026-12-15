@@ -39,9 +39,11 @@ unremarkable destination is not visible.
 
 ### Operations
 
-**No container images.** Milestone 17 is not implemented, so there is no
-Dockerfile and no Compose file. [ARCHITECTURE.md](ARCHITECTURE.md) has the
-topology they should express. Run it from a checkout for now.
+**Images are built but not published.** A multi-stage `Dockerfile` and both
+Compose stacks exist and CI starts them, but nothing is pushed to a registry:
+there is no release process, and an image nobody can pull is the same as no
+image for anyone who wants to deploy without building. See
+[DEPLOYMENT.md](DEPLOYMENT.md).
 
 **No blocking, ever.** This is a detection system. It reports floods; it does
 not stop them. There is no RST injection and no firewall integration, and
@@ -98,18 +100,21 @@ All four are tracked under Milestone 21 in [TODO.md](TODO.md).
 
 ### Then — deployment
 
-5. **Containers** (Milestone 17): multi-stage build, non-root, `NET_RAW`
-   scoped to the sensor only, a Compose file for development and a hardened
+5. ~~**Containers** (Milestone 17).~~ Done: multi-stage build, non-root with
+   `NET_RAW` scoped to the sensor only, a development stack and a hardened
    PostgreSQL overlay for production.
-6. **Finish CI** (Milestone 18). The test suite with its coverage gate, the
-   dependency audit and the secrets scan run on every push. Missing: **ruff
-   and mypy**, which today run only in the pre-commit hooks and so are
-   enforced on whoever installed them; the Docker build; a matrix across 3.12
-   and 3.13; and branch protection.
+6. ~~**Finish CI** (Milestone 18).~~ Done, bar one repository setting. Ruff,
+   mypy, the suite on 3.12 and 3.13 against a real PostgreSQL, the frontend
+   build and tests, a dependency audit, a secrets scan and a Docker build that
+   starts the stack all run on every push. The new jobs still have to be
+   marked as **required status checks** before they block a merge; until then
+   they are advisory, and the difference does not show on a pull request.
+7. **Publish the images, and tag a release.** The two halves of the same
+   missing thing: there is no version to pull and nowhere to pull it from.
 
 ### Then — extensibility
 
-7. ~~**A documented plugin interface** for detectors and providers.~~ Done in
+8. ~~**A documented plugin interface** for detectors and providers.~~ Done in
    Milestone 21. The claim that the discovery mechanism "already supported
    it" was wrong: importing `detectors/impl/` meant the only way in was to
    put a file inside the installed package, which is a fork with extra steps.
@@ -118,17 +123,17 @@ All four are tracked under Milestone 21 in [TODO.md](TODO.md).
 
 ### Later — detection quality
 
-8. **The signals still missing.** Destination reputation for beaconing — a
+9. **The signals still missing.** Destination reputation for beaconing — a
    health check every ten seconds is as regular as any beacon and the detector
    does not look at where it goes — and MAC-to-IP mapping surveillance for
    ARP. The two the corpus named first, a domain allowlist and destination
    classification, landed in Milestone 21.
-9. **Alert correlation into incidents**, so a scan, a brute force and lateral
+10. **Alert correlation into incidents**, so a scan, a brute force and lateral
    movement from one source arrive as one story.
-10. **Evaluation against labelled real captures.** The single biggest
+11. **Evaluation against labelled real captures.** The single biggest
     improvement available to the sensitivity analysis, and the thing that
     would tell us which of these limitations actually bite.
-11. **Per-segment baselining**, so thresholds adapt to what normal looks like
+12. **Per-segment baselining**, so thresholds adapt to what normal looks like
     on the network being watched rather than on the one this was tuned on.
 
 ## Explicitly not planned

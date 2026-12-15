@@ -25,7 +25,7 @@ more than any row:
 | Reliability | Good in the small, absent in the large | Single node; no HA, no failover |
 | Security | Good for its size | One API key, all-or-nothing |
 | Maintainability | The strongest characteristic | Lint and types are not enforced in CI |
-| Portability | Good | No container images |
+| Portability | Good | Images build in CI but are published nowhere |
 
 ---
 
@@ -200,30 +200,40 @@ dependencies as constructor arguments; there is no singleton to reset.
 change arrives as a diff in `research/` rather than a number that quietly
 moved.
 
-**Gap.** **Ruff and mypy are not in CI.** They run in pre-commit hooks, which
-means they are enforced on whoever installed them. The test suite, the
-dependency audit and the secrets scan do run on every push. This is tracked
-under Milestone 18 and is the most valuable single thing left on the list.
+**Gap, closed.** Ruff and mypy ran only in the pre-commit hooks until
+Milestone 18 — enforced on whoever installed them, and on nobody who used
+`--no-verify`. They now run on every push, alongside the suite on both
+interpreters against a real PostgreSQL, the frontend build and tests, a
+dependency audit, a secrets scan, and a Docker build that starts the stack.
+
+What is left is one repository setting rather than code: the new jobs have to
+be marked as required status checks before they block a merge. A job that runs
+and is not required is advisory, and the difference is invisible from a pull
+request. `CONTRIBUTING.md` lists the exact job names.
 
 ## 8. Portability
 
-**Adaptability.** Python 3.12 and 3.13. SQLite and PostgreSQL through the same
-`DATABASE_URL`. Every path in configuration resolves against a project root
-that can be pointed anywhere with `ND_PROJECT_ROOT`, so configuration can live
-outside the installation.
+**Adaptability.** Python 3.12 and 3.13, both exercised by CI. SQLite and
+PostgreSQL, the second verified against a real server rather than asserted —
+"switching backends is a URL change" turned out to be false in three ways, all
+of which only appear once something points at a server. Configuration is read
+from `ND_PROJECT_ROOT` and data written to `ND_DATA_DIR`, which are separate
+because an installed package must not write into its own installation.
 
 **Installability.** `uv build` produces a wheel that carries `config/`,
 `rules/` and the migrations, verified by installing it into a clean
-environment and replaying a capture through it. The entry point works with
-nothing else present.
+environment, as an unprivileged user, and replaying a capture through it. A
+multi-stage image builds the dashboard, the wheel and a runtime carrying
+neither toolchain; `docker compose up` brings up a sensor, an API and a
+PostgreSQL, and CI asserts the stack answers and serves the dashboard.
 
 **Replaceability.** Detectors, providers and notification channels are all
 replaceable from outside the package via entry points; see
 [EXTENDING.md](EXTENDING.md).
 
-**Gap.** No container images. Milestone 17 is unimplemented, so there is no
-Dockerfile and no Compose file even though the architecture document describes
-the topology they should express.
+**Gap.** The images are built and tested but published nowhere, so deploying
+means building locally. There is no release process and no tagged version to
+hang one on, which is the honest reason rather than an oversight.
 
 ---
 
@@ -235,13 +245,19 @@ says what it does not defend, the roadmap lists what is broken before what is
 planned, and several sections of this document are worse reading than they
 would be if nobody had measured.
 
-Ranked by what would most improve the product:
+Ranked by what would most improve the product. The first and fourth entries
+of the previous version of this list — lint and types in CI, and containers —
+are done, which is the only reason this ranking changed.
 
-1. **Lint and types in CI.** Cheap, and currently enforced only on people who
-   installed the hooks.
-2. **Labelled real captures.** Every functional-suitability number here rests
-   on synthetic traffic.
-3. **Suppression and triage.** The detectors that cannot be fixed by a
-   threshold need an operator able to say "not this host".
-4. **Containers.** The deployment story is written and not shipped.
-5. **Parser throughput.** The real ceiling, and the most expensive to move.
+1. **Labelled real captures.** Every functional-suitability number here rests
+   on synthetic traffic, and this is the item most likely to change one.
+2. **Suppression and triage.** The five detectors no threshold can fix need an
+   operator able to say "not this host". Without it, a documented false
+   positive and a usable one are different things.
+3. **Required status checks.** A repository setting, not code: the new CI jobs
+   run but do not yet block a merge, and a job that is advisory looks exactly
+   like one that is required from a pull request.
+4. **A published image and a tagged release.** Two halves of the same gap —
+   the stack builds and starts in CI and there is nothing to pull.
+5. **Parser throughput.** Still the real ceiling at roughly a thousand packets
+   a second, and still the most expensive thing here to move.
