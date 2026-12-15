@@ -131,11 +131,12 @@ Commits are small and self-contained. Each one should leave the suite green;
 1. Branch from `main`.
 2. Make the change, with tests, in commits that each leave the build green.
 3. Run `uv run pytest`, `uv run ruff check` and `uv run mypy` locally, and
-   install the pre-commit hooks so you cannot forget. CI runs the test suite
-   with the same coverage gate from the same `pyproject.toml`, plus a
-   dependency audit and a secrets scan — but **not** ruff or mypy, which are
-   pre-commit only until Milestone 18 adds them. Until then a lint failure
-   reaches review, so run them.
+   install the pre-commit hooks so you cannot forget. CI now runs all three —
+   the suite on both 3.12 and 3.13 against a real PostgreSQL, with the same
+   coverage gate from the same `pyproject.toml`, plus ruff, mypy, the frontend
+   build and tests, a dependency audit, a secrets scan, and a Docker build
+   that starts the stack. Running them locally is still faster than finding
+   out from a runner.
 4. Update the documentation that your change makes wrong. Not "documentation"
    in general — the specific file. Detector behaviour touches
    [docs/DETECTORS.md](docs/DETECTORS.md); configuration touches
@@ -155,6 +156,26 @@ Commits are small and self-contained. Each one should leave the suite green;
 - [ ] Docstrings on new modules, classes and public functions
 - [ ] Documentation updated, including `docs/openapi.json` if the API changed
 - [ ] Golden files refreshed *and the diff read*, if detector output changed
+
+### Required checks
+
+Every workflow below must pass before a pull request can merge. These are set
+as required status checks on `main` in the repository's branch-protection
+rules; the names are the job names, not the workflow names, which is the usual
+reason a required check never reports.
+
+| Workflow | Job | What a failure means |
+|---|---|---|
+| `tests` | `pytest (3.12)`, `pytest (3.13)` | The suite, the coverage gate, or the PostgreSQL backend. |
+| `tests` | `performance` | Throughput fell by an order of magnitude. |
+| `quality` | `lint`, `types` | ruff or mypy, or a lockfile that disagrees with `pyproject.toml`. |
+| `quality` | `frontend` | oxlint, the TypeScript build, or the dashboard's own tests. |
+| `docker` | `build`, `stack` | The image does not build, does not run as a non-root user, or the stack does not come up. |
+| `security` | `gitleaks`, `dependency-audit` | A committed credential, or a known CVE in a dependency. |
+
+Adding a workflow does not add a required check. If a new job should block
+merges, it has to be added to the rule by hand — a job that runs and is not
+required is advisory, and the difference is invisible from the pull request.
 
 ## Reporting a security issue
 

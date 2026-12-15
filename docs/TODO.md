@@ -382,7 +382,7 @@
 - [x] Create workflow: build Docker image and verify it starts successfully
 - [x] Configure workflow to run on multiple Python versions (3.12, 3.13) if feasible
 - [x] Publish coverage badge and CI status badge to `README.md`
-- [ ] Gate PR merges on all checks passing (branch protection rule)
+- [ ] Gate PR merges on all checks passing (branch protection rule) — the only item here that is a repository setting rather than code, so it cannot be committed. The exact job names to mark required are listed under "Required checks" in `CONTRIBUTING.md`; set them in Settings → Rules → Rulesets.
 
 ---
 
