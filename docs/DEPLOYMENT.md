@@ -124,6 +124,33 @@ SQLite remains the default and is appropriate for a single sensor on a quiet
 segment. It is not appropriate for the Compose stacks, because two containers
 cannot sanely share one file.
 
+## Where it reads from, and where it writes
+
+Two directories, deliberately separate.
+
+| Variable | Default | What lives there |
+|---|---|---|
+| `ND_PROJECT_ROOT` | the checkout, else the data bundled in the wheel | `config/`, `rules/`, `migrations/` — everything **read** |
+| `ND_DATA_DIR` | the checkout, else the working directory | the SQLite file and log files — everything **written** |
+
+In a checkout both are the repository root, which is why they went unnoticed
+as one thing for most of this project's life. They are not one thing. An
+installed package reads its configuration from inside the installation and
+must not write there: before this was separated,
+`sqlite:///./network_defender.db` resolved to a database inside
+`site-packages`, which is root-owned in the container, read-only under the
+production overlay, and — where it worked at all — silently discarded by the
+next `pip install --upgrade`.
+
+The container sets its working directory to `/var/lib/network-defender`, so
+the default already lands somewhere writable. On a host, the conventional
+split works:
+
+```bash
+ND_PROJECT_ROOT=/etc/network-defender ND_DATA_DIR=/var/lib/network-defender \
+  network-defender sensor
+```
+
 ## Everything else: `ND__SECTION__KEY`
 
 Every field in `config/setup.json` can be set by an environment variable named
@@ -163,6 +190,7 @@ The ones that matter for a deployment:
 | `ND__CAPTURE__INTERFACE` | `eth0` | The interface to watch. Wrong value, zero packets, healthy sensor. |
 | `ND__CAPTURE__BPF_FILTER` | *(none)* | Narrow what is captured at the kernel, before any Python sees it. The cheapest performance control available. |
 | `ND__CAPTURE__MAX_PACKETS_PER_SECOND` | `10000` | Rate cap on ingest. |
+| `ND__DATABASE__DEFAULT_URL` | SQLite in the data directory | Only consulted when neither `DATABASE_URL` nor the components are set. |
 | `ND__DASHBOARD__STATIC_DIR` | packaged path | Where the built dashboard is. The container sets it; set it yourself if you installed the wheel and built the dashboard elsewhere. |
 | `ND__THREAT_INTEL__ENABLED` | `true` | Off for anything replaying test traffic. |
 | `ND__RETENTION__ALERTS_DAYS` | `30` | Packets cascade from alerts, so `packets_days` may not exceed this; startup refuses it if it does. |

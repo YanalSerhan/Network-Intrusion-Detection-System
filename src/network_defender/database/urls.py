@@ -18,7 +18,7 @@ from pathlib import Path
 from sqlalchemy.engine import URL
 
 from network_defender.shared.config_models import DatabaseConfig
-from network_defender.shared.paths import resolve_project_path
+from network_defender.shared.paths import resolve_data_path
 from network_defender.shared.secrets import get_secret
 
 SQLITE_PREFIX = "sqlite:///"
@@ -118,7 +118,7 @@ def resolve_database_url(config: DatabaseConfig) -> str:
     if url.startswith(SQLITE_PREFIX):
         raw_path = url[len(SQLITE_PREFIX) :]
         if raw_path and not raw_path.startswith("/"):
-            return f"{SQLITE_PREFIX}{resolve_project_path(raw_path)}"
+            return f"{SQLITE_PREFIX}{resolve_data_path(raw_path)}"
     return url
 
 

@@ -26,7 +26,7 @@ from typing import Any
 
 from network_defender.observability.formatter import JsonFormatter
 from network_defender.observability.redaction import RedactionFilter
-from network_defender.shared.paths import CONFIG_DIR, resolve_project_path
+from network_defender.shared.paths import CONFIG_DIR, resolve_data_path
 
 LOGGER_APP = "network_defender"
 LOGGER_SECURITY = "network_defender.security"
@@ -69,7 +69,7 @@ def _build_console_handler(service: str) -> logging.Handler:
 
 def _build_file_handler(filename: str, service: str, config: dict[str, Any]) -> logging.Handler:
     """Build a size-rotating file handler, creating its directory if needed."""
-    path = resolve_project_path(filename)
+    path = resolve_data_path(filename)
     path.parent.mkdir(parents=True, exist_ok=True)
 
     handler = logging.handlers.RotatingFileHandler(

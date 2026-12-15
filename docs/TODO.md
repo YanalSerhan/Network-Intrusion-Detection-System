@@ -369,7 +369,7 @@
 - [x] Ensure capture container has correct network capabilities (`NET_RAW`, `NET_ADMIN`) scoped minimally
 - [x] Document environment variables required for each deployment mode
 - [x] Add health checks to Docker Compose services
-- [ ] Test full stack startup via `docker compose up` end-to-end
+- [x] Test full stack startup via `docker compose up` end-to-end
 
 ---
 
@@ -379,9 +379,9 @@
 - [x] Create workflow: run MyPy type checks — same gap as Ruff above
 - [x] Create workflow: run full test suite with coverage gate (≥85%)
 - [x] Create workflow: run security checks (dependency audit, secrets scan)
-- [ ] Create workflow: build Docker image and verify it starts successfully
+- [x] Create workflow: build Docker image and verify it starts successfully
 - [x] Configure workflow to run on multiple Python versions (3.12, 3.13) if feasible
-- [ ] Publish coverage badge and CI status badge to `README.md`
+- [x] Publish coverage badge and CI status badge to `README.md`
 - [ ] Gate PR merges on all checks passing (branch protection rule)
 
 ---

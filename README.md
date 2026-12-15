@@ -1,8 +1,19 @@
 # Network Defender
 
+[![tests](https://github.com/YanalSerhan/Network-Intrusion-Detection-System/actions/workflows/tests.yml/badge.svg)](https://github.com/YanalSerhan/Network-Intrusion-Detection-System/actions/workflows/tests.yml)
+[![quality](https://github.com/YanalSerhan/Network-Intrusion-Detection-System/actions/workflows/quality.yml/badge.svg)](https://github.com/YanalSerhan/Network-Intrusion-Detection-System/actions/workflows/quality.yml)
+[![docker](https://github.com/YanalSerhan/Network-Intrusion-Detection-System/actions/workflows/docker.yml/badge.svg)](https://github.com/YanalSerhan/Network-Intrusion-Detection-System/actions/workflows/docker.yml)
+[![security](https://github.com/YanalSerhan/Network-Intrusion-Detection-System/actions/workflows/security.yml/badge.svg)](https://github.com/YanalSerhan/Network-Intrusion-Detection-System/actions/workflows/security.yml)
 ![Coverage](https://img.shields.io/badge/coverage-97%25-brightgreen.svg)
-![Python](https://img.shields.io/badge/python-3.12%2B-blue.svg)
+![Python](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
+
+<!-- The first four report real workflow state and go red when it breaks. The
+coverage figure is hand-written and therefore a claim rather than a reading:
+the number comes from `uv run pytest`, which prints it on every run and gates
+at 85%. A live coverage badge needs a third-party service this project does
+not use, and a badge that is only approximately true is worse than one that
+says where to look. -->
 
 A modular network intrusion detection system in Python. It watches a network
 passively, raises alerts from thirteen heuristic detectors and a YAML
@@ -192,7 +203,7 @@ a bad value fails fast and names itself. See
 | | |
 |---|---|
 | **Start here** | [Example attacks](docs/EXAMPLE_ATTACKS.md) · [How detections work](docs/DETECTORS.md) · [Dashboard](docs/UI.md) |
-| **Running it** | [Configuration](docs/CONFIGURATION.md) · [REST API](docs/API.md) · [Observability](docs/OBSERVABILITY.md) · [Credentials](docs/CREDENTIALS.md) |
+| **Running it** | [Deployment](docs/DEPLOYMENT.md) · [Configuration](docs/CONFIGURATION.md) · [REST API](docs/API.md) · [Observability](docs/OBSERVABILITY.md) · [Credentials](docs/CREDENTIALS.md) |
 | **Understanding it** | [Architecture](docs/ARCHITECTURE.md) · [Alert system](docs/ALERT_SYSTEM.md) · [Threat intel](docs/THREAT_INTEL.md) · [Rule schema](docs/RULE_SCHEMA.md) |
 | **Judging it** | [Quality (ISO 25010)](docs/QUALITY.md) · [Threat model](docs/THREAT_MODEL.md) · [Building blocks](docs/BUILDING_BLOCKS.md) · [Detection tuning](docs/DETECTION_TUNING.md) · [Sensitivity method](docs/SENSITIVITY_ANALYSIS.md) · [Roadmap and limitations](docs/ROADMAP.md) |
 | **Working on it** | [Contributing](CONTRIBUTING.md) · [Developer guide](docs/DEVELOPER_GUIDE.md) · [Testing](docs/TESTING.md) · [Conventions](docs/CONVENTIONS.md) |

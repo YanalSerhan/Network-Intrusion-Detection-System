@@ -32,11 +32,11 @@ SECRET_GATEWAY = SRC / "network_defender" / "shared" / "secrets.py"
 #: secret's name.
 CONFIG_OVERRIDE_READER = SRC / "network_defender" / "shared" / "config_env.py"
 
-#: Reads one variable, ND_PROJECT_ROOT, which names a directory. It is how an
-#: operator keeps configuration outside an installed wheel, and it holds a
-#: path rather than a credential — but it does decide where `.env` is looked
-#: for, so anyone who can set it can already set DATABASE_URL, and it is
-#: allowed here on that basis rather than because a path is harmless.
+#: Reads two variables, ND_PROJECT_ROOT and ND_DATA_DIR, which name
+#: directories: where configuration is read from and where data is written to.
+#: Both hold paths rather than credentials — but the first decides where `.env`
+#: is looked for, so anyone who can set it can already set DATABASE_URL, and
+#: they are allowed here on that basis rather than because a path is harmless.
 PROJECT_ROOT_READER = SRC / "network_defender" / "shared" / "paths.py"
 
 def _python_sources() -> list[Path]:
