@@ -33,6 +33,7 @@ from tests.fixtures.database import (  # noqa: F401
     stats_repo,
     ti_repo,
 )
+from tests.fixtures.environment import _no_developer_secrets  # noqa: F401
 from tests.fixtures.logs import handler  # noqa: F401
 from tests.fixtures.parser import started_parser  # noqa: F401
 from tests.fixtures.pcaps import running_sdk, scan_pcap  # noqa: F401
