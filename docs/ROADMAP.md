@@ -31,7 +31,30 @@ detector does not currently use, not a better number.
 **No baselining, no correlation.** Every threshold is absolute rather than
 learned from the segment, so a quiet office and a datacentre span get the same
 numbers. A scan followed by a brute force followed by lateral movement is
-three unrelated alerts; nothing assembles them into an incident.
+three unrelated alerts; nothing assembles them into an incident. The
+over-firing this produces is visible on real traffic too: one real nmap scan
+raised four different detectors at once.
+
+**Real traffic exposes false positives the synthetic corpus hides.** Replaying
+one minute of labelled-benign CIC-IDS2017 traffic raised two alerts in sixty
+seconds: `ArpSpoofingDetector` on seven ordinary hosts (normal ARP volume
+exceeds its threshold of five), and `TcpPortScanDetector` on a busy server
+(28 distinct ports in the window). The sweep's false-positive rates are
+measured on a corpus with no real benign traffic in it, so they understate
+this. Measured in [REAL_TRAFFIC_EVALUATION.md](REAL_TRAFFIC_EVALUATION.md).
+
+**The beaconing detector assumes a metronome; real C2 is not one.** Against the
+real ARES botnet in CIC-IDS2017 it fired on nothing: the C2's connection
+intervals ran 0.1–98 s, far outside its `interval_variance_tolerance` of 0.1.
+The synthetic beacon was generated regular, so this never showed until real
+traffic. Loosening the tolerance trades the miss for the false positives that
+regularity test is there to suppress — a design question, not a number.
+
+**Backscatter is read as a scan.** When a host is scanned or flooded, its RST
+and SYN-ACK replies go back to the attacker's many ephemeral ports, and
+`TcpPortScanDetector` — counting distinct destination ports per source — flags
+the *victim* as the scanner. The one-directional synthetic captures carry no
+replies, so this was invisible until real two-way traffic.
 
 **Encrypted payloads are metadata only.** TLS SNI and offered ciphers, by
 explicit PRD non-goal. An attacker operating entirely inside TLS to an
