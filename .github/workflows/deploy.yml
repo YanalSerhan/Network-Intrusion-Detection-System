@@ -1,0 +1,90 @@
+name: deploy
+
+# Builds the image, pushes it to ECR and rolls the ECS service, authenticated
+# by GitHub's OIDC token -- no AWS access keys are stored anywhere. It is
+# manual (workflow_dispatch), not automatic: the infrastructure in deploy/aws
+# must exist first (terraform apply), and a deploy should be a decision, not a
+# side effect of every push. The role ARN that terraform outputs goes in the
+# repository variable AWS_DEPLOY_ROLE_ARN.
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Image tag to build and deploy"
+        required: false
+        default: ""
+
+permissions:
+  id-token: write # required to request the OIDC token
+  contents: read
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+  # These match the terraform defaults (project_name). Change both together.
+  ECR_REPOSITORY: network-defender
+  ECS_CLUSTER: network-defender
+  ECS_SERVICE: network-defender
+  ECS_FAMILY: network-defender
+  CONTAINER_NAME: api
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve the image tag
+        # The dispatch input if given, else the commit SHA -- never a moving
+        # tag like "latest", so a deploy always names the exact build it ran.
+        id: tag
+        run: echo "value=${{ inputs.image_tag || github.sha }}" >> "$GITHUB_OUTPUT"
+
+      - name: Assume the deploy role via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Log in to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push the image
+        id: build
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          TAG: ${{ steps.tag.outputs.value }}
+        run: |
+          image="$REGISTRY/$ECR_REPOSITORY:$TAG"
+          docker build -t "$image" .
+          docker push "$image"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch the current task definition
+        # Strip the fields describe-task-definition returns that
+        # register-task-definition rejects, leaving a clean template.
+        run: |
+          aws ecs describe-task-definition --task-definition "$ECS_FAMILY" \
+            --query 'taskDefinition' --output json \
+            | jq 'del(.taskDefinitionArn, .revision, .status, .requiresAttributes,
+                      .compatibilities, .registeredAt, .registeredBy)' \
+            > task-definition.json
+
+      - name: Render the new image into the task definition
+        id: render
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: task-definition.json
+          container-name: ${{ env.CONTAINER_NAME }}
+          image: ${{ steps.build.outputs.image }}
+
+      - name: Deploy to ECS and wait for the service to stabilise
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.render.outputs.task-definition }}
+          service: ${{ env.ECS_SERVICE }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
