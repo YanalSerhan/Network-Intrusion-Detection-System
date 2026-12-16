@@ -178,6 +178,14 @@ module = ["scapy.*"]
 ignore_missing_imports = true
 follow_imports = "skip"
 
+# huggingface_hub is an optional dependency of the real-traffic research
+# harness only (scripts/realtraffic), used to fetch the CIC-IDS2017 capture. It
+# is not a runtime dependency of the package, is imported lazily behind an
+# ImportError guard, and ships no type stubs, so it is treated as untyped.
+[[tool.mypy.overrides]]
+module = ["huggingface_hub.*"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 # Reports are written on every run, not just in CI: a developer who wants the
 # HTML view should not have to remember a flag, and CI should not need its own
