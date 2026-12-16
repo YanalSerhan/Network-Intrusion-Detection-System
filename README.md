@@ -8,17 +8,18 @@
 ![Python](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 
-<!-- The first four report real workflow state and go red when it breaks. The
-coverage figure is hand-written and therefore a claim rather than a reading:
-the number comes from `uv run pytest`, which prints it on every run and gates
-at 85%. A live coverage badge needs a third-party service this project does
-not use, and a badge that is only approximately true is worse than one that
-says where to look. -->
+<!-- The four workflow badges report live CI state. Coverage is hand-written
+from `uv run pytest` (which gates at 85%); a live badge would need a
+third-party service this project does not use. -->
 
 A modular network intrusion detection system in Python. It watches a network
 passively, raises alerts from thirteen heuristic detectors and a YAML
 signature engine, enriches them with threat intelligence, and serves them
 through a REST API and a live dashboard.
+
+Its detection quality is not asserted but measured three ways: against a
+labelled corpus, against an independent IDS (Suricata), and against a day of
+real captured traffic — see [Before you rely on it](#before-you-rely-on-it).
 
 ![The dashboard overview](docs/images/dashboard-overview.png)
 
@@ -36,7 +37,7 @@ through a REST API and a live dashboard.
 - **Threat intelligence enrichment** — reputation, geolocation and RDAP —
   behind a gatekeeper that owns every rate limit, queue and circuit breaker.
 - **A REST API and a React dashboard**, with a live WebSocket feed.
-- **Measured detection quality.** A 49-case labelled corpus, a 777-point
+- **Measured detection quality.** A 49-case labelled corpus, a 791-point
   parameter sweep, and the recommendations that came out of it:
   [docs/DETECTION_TUNING.md](docs/DETECTION_TUNING.md).
 
@@ -80,7 +81,8 @@ believes in and does not have is worse than one they know they lack.
 Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone <repository-url> && cd network-defender
+git clone https://github.com/YanalSerhan/Network-Intrusion-Detection-System.git
+cd Network-Intrusion-Detection-System
 uv sync
 uv run network-defender replay tests/data/pcaps/tcp_port_scan.pcap
 ```
@@ -152,6 +154,17 @@ sudo -E uv run network-defender sensor
 The sensor and the API are separate processes on purpose: only the sensor
 needs raw-socket access, so the HTTP surface runs with no capture capability
 at all. `python -m network_defender` is equivalent and needs no install.
+
+**Or run the whole stack in Docker** — the API and a PostgreSQL database, built
+from source:
+
+```bash
+docker compose up --build api database      # http://localhost:8000
+```
+
+The sensor service, the production hardening overlay, and the capabilities each
+container does and does not get are covered in
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Architecture
 
@@ -237,7 +250,7 @@ uv run mypy
 uv run pre-commit install
 ```
 
-1180+ tests at 97% branch coverage, gated at 85%. Unit tests mirror the source
+1,550+ tests at 97% branch coverage, gated at 85%. Unit tests mirror the source
 tree one directory per package; end-to-end tests replay the sample captures
 through the SDK with nothing mocked. Detector changes are additionally checked
 by a mutation spot check, because coverage says a line ran and mutation
@@ -249,11 +262,23 @@ adding a detector or a threat intelligence provider.
 
 ## Status
 
-Milestones 0–16 and 19–20 are complete. Docker (17) is not started. Of the CI
-work (18), the test suite with its coverage gate, the dependency audit and the
-secrets scan run on every push; lint and type checking run in the pre-commit
-hooks but **not** in CI, and neither does a Docker build, a version matrix or
-branch protection. Known limitations, with measurements, are in
+Implementation is complete through Milestone 24. Every push runs the full CI
+suite on GitHub Actions:
+
+- **Tests** on Python 3.12 and 3.13 against a real PostgreSQL service, plus the
+  performance floors and an independent-engine cross-validation against Suricata.
+- **Static analysis** — `ruff` and `mypy --strict` — and the frontend build,
+  lint and tests.
+- **A Docker image build** with a container-level contract check, and a
+  full-stack `docker compose up` asserting health and migrations.
+- **Security** — `gitleaks` over tree and history, and dependency auditing of
+  both the Python and the npm trees.
+
+Two items remain open by nature rather than omission: **branch protection**
+(marking the jobs above as *required* status checks is a repository setting,
+not code) and the **Milestone 22 submission review**, a final pass against the
+project's own checklist. Known limitations, with measurements — including what
+real traffic exposed that the synthetic corpus hid — are in
 [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## License
