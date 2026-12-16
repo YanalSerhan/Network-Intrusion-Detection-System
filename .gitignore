@@ -89,3 +89,12 @@ mutants/
 
 # Bundles delivered by Claude; build artefacts, not source.
 Claude outputs/
+
+# Terraform (deploy/aws) — state holds generated secrets in plaintext and must
+# never be committed; .tfvars may hold environment specifics.
+deploy/aws/.terraform/
+deploy/aws/*.tfstate
+deploy/aws/*.tfstate.*
+deploy/aws/*.tfvars
+!deploy/aws/*.tfvars.example
+deploy/aws/crash.log

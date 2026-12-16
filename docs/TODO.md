@@ -490,3 +490,16 @@ not make: one day of CIC-IDS2017. See `docs/REAL_TRAFFIC_EVALUATION.md`.
 - [x] Replay real slices through the detectors and score against the dataset's labels (`scripts/run_real_evaluation.py`, `research/real_traffic_evaluation.csv`)
 - [x] Write up the findings honestly — benign false positives, the missed botnet, backscatter, over-firing (`docs/REAL_TRAFFIC_EVALUATION.md`)
 - [x] Record the real-traffic findings as known limitations (`docs/ROADMAP.md`)
+
+---
+
+## Milestone 25 — Cloud Deployment (AWS)
+
+Beyond the plan. Phase 1: the API and dashboard on managed AWS infrastructure,
+deployed from CI without stored credentials. The packet sensor (Phase 2, VPC
+Traffic Mirroring) and cloud-native findings (Phase 3) are documented but not
+built. See `docs/AWS_DEPLOYMENT.md`.
+
+- [x] Terraform for the API/dashboard stack — ECS Fargate, ALB, RDS PostgreSQL, Secrets Manager, ECR (`deploy/aws/`)
+- [ ] GitHub Actions deploy via OIDC with no stored AWS keys, guarded by a test (`.github/workflows/deploy.yml`)
+- [ ] Document the architecture, cost, OIDC trust, and the Phase 2/3 path (`docs/AWS_DEPLOYMENT.md`)

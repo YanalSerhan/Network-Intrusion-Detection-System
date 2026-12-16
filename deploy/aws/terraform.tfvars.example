@@ -1,0 +1,10 @@
+# Copy to terraform.tfvars and edit. Only github_repository is required.
+
+# The owner/repo that may assume the deploy role over OIDC.
+github_repository = "YanalSerhan/Network-Intrusion-Detection-System"
+
+# Optional overrides (defaults shown):
+# region            = "us-east-1"
+# project_name      = "network-defender"
+# db_instance_class = "db.t4g.micro"
+# desired_count     = 1
