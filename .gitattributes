@@ -1,0 +1,19 @@
+# Line endings are normalised to LF in the repository, on every platform.
+#
+# Without this, an editor on Windows that rewrites a file with CRLF turns it
+# into a whole-file diff: 46 files, 9,000 changed lines and no changed
+# content. It also matters beyond noise — the shell scripts and the Dockerfile
+# are run inside Linux containers, where a CRLF shebang is a file that cannot
+# execute.
+#
+# `text=auto` lets Git decide what is text; `eol=lf` fixes what text looks
+# like in the working tree too, so a round trip through an editor does not
+# reintroduce the churn.
+* text=auto eol=lf
+
+# Binary, and must never be touched: PCAP fixtures are compared byte for byte
+# by the golden tests, and a single converted byte breaks a capture.
+*.pcap binary
+*.png binary
+*.svg text eol=lf
+*.bundle binary
