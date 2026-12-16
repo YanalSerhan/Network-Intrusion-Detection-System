@@ -59,7 +59,12 @@ jobs:
       - name: Audit Python dependencies for known vulnerabilities
         # A sensor is a high-value target and pulls in a parser stack; a known
         # CVE in it is as much a way in as a bug in our own code.
-        run: uvx pip-audit --strict --requirement <(uv export --format requirements-txt --no-hashes)
+        #
+        # --no-emit-project drops this package itself from the export. Without
+        # it the export carries `-e .`, and `pip-audit --strict` fails trying
+        # to look up `network-defender` on PyPI, where an unpublished project
+        # will never be. The audit is for the dependencies, not our own code.
+        run: uvx pip-audit --strict --requirement <(uv export --format requirements-txt --no-hashes --no-emit-project)
 
       - name: Set up Node
         uses: actions/setup-node@v4

@@ -87,6 +87,20 @@ def test_python_audit_stays_strict() -> None:
     assert any("pip-audit" in c and "--strict" in c for c in _commands())
 
 
+def test_python_audit_excludes_the_project_itself() -> None:
+    """
+    The export must drop this package, or --strict fails on it.
+
+    `uv export` emits `-e .` for the project, and `pip-audit --strict` then
+    errors trying to find `network-defender` on PyPI, where an unpublished
+    project never is. --no-emit-project is what makes the job audit the
+    dependencies rather than die on our own code.
+    """
+    audit = next(c for c in _commands() if "pip-audit" in c)
+
+    assert "--no-emit-project" in audit
+
+
 @pytest.mark.parametrize(
     ("scope", "level"),
     [
