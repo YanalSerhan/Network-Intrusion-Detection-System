@@ -18,6 +18,14 @@ are additions alongside the system, not to it.
 
 ### Added
 
+- **AWS deployment, Phase 1 (Milestone 25).** Terraform (`deploy/aws/`) for the
+  API and dashboard on ECS Fargate behind an ALB, backed by RDS PostgreSQL,
+  with secrets in Secrets Manager and images shipped from GitHub Actions over
+  OIDC — no stored AWS keys (`.github/workflows/deploy.yml`, guarded by
+  `tests/unit/deployment/test_deploy_workflow.py`). The managed-PostgreSQL swap
+  is painless because the app already takes its database as components. The
+  packet sensor (VPC Traffic Mirroring) and cloud-native findings are
+  documented as Phases 2–3 but not built. See `docs/AWS_DEPLOYMENT.md`.
 - **Evaluation against real traffic (Milestone 24).** The detectors were
   replayed against one day of CIC-IDS2017 — real captured traffic, not this
   project's synthetic corpus (`scripts/realtraffic/`,

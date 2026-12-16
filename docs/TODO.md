@@ -502,4 +502,4 @@ built. See `docs/AWS_DEPLOYMENT.md`.
 
 - [x] Terraform for the API/dashboard stack — ECS Fargate, ALB, RDS PostgreSQL, Secrets Manager, ECR (`deploy/aws/`)
 - [x] GitHub Actions deploy via OIDC with no stored AWS keys, guarded by a test (`.github/workflows/deploy.yml`)
-- [ ] Document the architecture, cost, OIDC trust, and the Phase 2/3 path (`docs/AWS_DEPLOYMENT.md`)
+- [x] Document the architecture, cost, OIDC trust, and the Phase 2/3 path (`docs/AWS_DEPLOYMENT.md`)

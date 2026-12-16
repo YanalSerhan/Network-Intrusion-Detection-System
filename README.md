@@ -175,7 +175,8 @@ docker compose up --build api database      # http://localhost:8000
 
 The sensor service, the production hardening overlay, and the capabilities each
 container does and does not get are covered in
-[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). For AWS — ECS Fargate, RDS, and a
+GitHub Actions deploy over OIDC — see [docs/AWS_DEPLOYMENT.md](docs/AWS_DEPLOYMENT.md).
 
 ## Architecture
 
@@ -244,7 +245,7 @@ a bad value fails fast and names itself. See
 | | |
 |---|---|
 | **Start here** | [Example attacks](docs/EXAMPLE_ATTACKS.md) · [How detections work](docs/DETECTORS.md) · [Dashboard](docs/UI.md) |
-| **Running it** | [Deployment](docs/DEPLOYMENT.md) · [Configuration](docs/CONFIGURATION.md) · [REST API](docs/API.md) · [Observability](docs/OBSERVABILITY.md) · [Credentials](docs/CREDENTIALS.md) |
+| **Running it** | [Deployment](docs/DEPLOYMENT.md) · [AWS deployment](docs/AWS_DEPLOYMENT.md) · [Configuration](docs/CONFIGURATION.md) · [REST API](docs/API.md) · [Observability](docs/OBSERVABILITY.md) · [Credentials](docs/CREDENTIALS.md) |
 | **Understanding it** | [Architecture](docs/ARCHITECTURE.md) · [Alert system](docs/ALERT_SYSTEM.md) · [Threat intel](docs/THREAT_INTEL.md) · [Rule schema](docs/RULE_SCHEMA.md) |
 | **Judging it** | [Quality (ISO 25010)](docs/QUALITY.md) · [Threat model](docs/THREAT_MODEL.md) · [Building blocks](docs/BUILDING_BLOCKS.md) · [Detection tuning](docs/DETECTION_TUNING.md) · [Sensitivity method](docs/SENSITIVITY_ANALYSIS.md) · [Cross-validation vs Suricata](docs/CROSS_VALIDATION.md) · [Real-traffic evaluation](docs/REAL_TRAFFIC_EVALUATION.md) · [Roadmap and limitations](docs/ROADMAP.md) |
 | **Working on it** | [Contributing](CONTRIBUTING.md) · [Developer guide](docs/DEVELOPER_GUIDE.md) · [Testing](docs/TESTING.md) · [Conventions](docs/CONVENTIONS.md) |
