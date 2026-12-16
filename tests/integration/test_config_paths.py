@@ -28,8 +28,20 @@ def test_relative_config_paths_anchor_to_the_project_root() -> None:
     assert resolved == (PROJECT_ROOT / "rules").resolve()
 
 
-def test_absolute_paths_are_left_alone() -> None:
-    assert resolve_project_path("/etc/nd/rules") == Path("/etc/nd/rules")
+def test_absolute_paths_are_left_alone(tmp_path: Path) -> None:
+    """
+    The path is built from `tmp_path` rather than written as a literal.
+
+    `/etc/nd/rules` is not absolute on Windows — there is no drive — so
+    `resolve_project_path` correctly treated it as relative and anchored it,
+    and this test asserted a POSIX assumption rather than the behaviour. The
+    function is right; the literal was not.
+    """
+    absolute = tmp_path / "nd" / "rules"
+
+    assert absolute.is_absolute(), "the fixture must give an absolute path"
+    assert resolve_project_path(absolute) == absolute
+    assert resolve_project_path(str(absolute)) == absolute
 
 # --------------------------------------------------------------------------
 # Detector configuration

@@ -83,9 +83,17 @@ def test_the_two_roots_are_independent(
 
 
 def test_an_absolute_path_is_left_alone(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """Both resolvers; an operator who wrote an absolute path meant it."""
+    """
+    Both resolvers; an operator who wrote an absolute path meant it.
+
+    Built from `tmp_path` rather than written as `/srv/nd/alerts.db`, which is
+    not absolute on Windows: with no drive letter the resolvers correctly
+    anchor it, and the literal asserted a POSIX assumption instead of the
+    behaviour under test.
+    """
     reloaded = _reload(monkeypatch, ND_DATA_DIR=str(tmp_path))
 
-    absolute = Path("/srv/nd/alerts.db")
+    absolute = tmp_path.parent / "elsewhere" / "alerts.db"
+    assert absolute.is_absolute(), "the fixture must give an absolute path"
     assert reloaded.resolve_data_path(absolute) == absolute  # type: ignore[attr-defined]
     assert reloaded.resolve_project_path(absolute) == absolute  # type: ignore[attr-defined]

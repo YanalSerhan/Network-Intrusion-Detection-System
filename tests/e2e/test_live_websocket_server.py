@@ -15,6 +15,7 @@ socket, from a subprocess.
 """
 
 import json
+import os
 import socket
 import subprocess
 import sys
@@ -24,6 +25,8 @@ from pathlib import Path
 
 import pytest
 from websockets.sync.client import connect
+
+from network_defender.constants import ENV_ABUSEIPDB_API_KEY, ENV_API_KEY
 
 STARTUP_TIMEOUT_SECONDS = 60.0
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -50,6 +53,36 @@ def _wait_until_serving(port: int, process: subprocess.Popen[bytes]) -> None:
     pytest.fail(f"API did not start within {STARTUP_TIMEOUT_SECONDS:g}s")
 
 
+def _server_environment(tmp_path: Path) -> dict[str, str]:
+    """
+    Build the environment the spawned API runs with.
+
+    Inherited rather than hand-built, which this used to be. A literal
+    `{"PATH": "/usr/bin:/bin"}` is not an environment on Windows: the
+    interpreter cannot find what it needs, the process exits 1, and the test
+    reports "API exited early with code 1" — which says nothing about why.
+
+    The credentials are then cleared explicitly, and that part cannot be done
+    by the suite's autouse fixture: this is a *subprocess*, and it loads
+    `.env` from the project root itself. A developer with an API_KEY in their
+    `.env` would get a server enforcing it, a client not sending one, and a
+    rejected WebSocket upgrade — the same failure as an actually broken
+    transport, which is precisely what this test exists to detect.
+    """
+    environment = dict(os.environ)
+    environment.update(
+        {
+            "DATABASE_URL": f"sqlite:///{tmp_path / 'live.db'}",
+            # Empty rather than absent: `get_secret` treats a blank value as
+            # unset, and an empty string is not overwritten by python-dotenv's
+            # default non-override load.
+            ENV_API_KEY: "",
+            ENV_ABUSEIPDB_API_KEY: "",
+        }
+    )
+    return environment
+
+
 @pytest.fixture()
 def served_api(tmp_path: Path) -> Iterator[int]:
     """Run `network-defender api` against a throwaway database."""
@@ -57,11 +90,7 @@ def served_api(tmp_path: Path) -> Iterator[int]:
     process = subprocess.Popen(  # noqa: S603 - fixed argv, no shell
         [sys.executable, "-m", "network_defender", "api", "--port", str(port)],
         cwd=PROJECT_ROOT,
-        env={
-            "PATH": "/usr/bin:/bin",
-            "DATABASE_URL": f"sqlite:///{tmp_path / 'live.db'}",
-            "HOME": str(tmp_path),
-        },
+        env=_server_environment(tmp_path),
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
