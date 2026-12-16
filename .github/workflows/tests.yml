@@ -68,6 +68,17 @@ jobs:
         # --all-extras brings the PostgreSQL driver the service above needs.
         run: uv sync --all-groups --all-extras --frozen --python ${{ matrix.python-version }}
 
+      - name: Install Suricata for the cross-validation tests
+        # The comparison engine. Installed here so tests/integration/
+        # test_cross_validation.py runs its contracts for real rather than
+        # skipping -- a skipped cross-validation is as green and as empty as a
+        # skipped PostgreSQL test. `suricata -V` fails the job loudly if the
+        # install is broken, instead of letting the tests quietly skip.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y suricata
+          suricata -V
+
       - name: Run the test suite
         # The coverage gate (fail_under = 85) lives in pyproject.toml, so it
         # applies identically here and on a developer's machine.

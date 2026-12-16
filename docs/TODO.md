@@ -477,4 +477,4 @@ through a second, independent engine (Suricata) and compares the verdicts. See
 - [x] Build a harness that replays the corpus through both engines and folds their findings to one category vocabulary (`scripts/crossval/`)
 - [x] Commit deterministic, reproducible results (`research/cross_validation.csv`)
 - [x] Document the method, the three findings, and what it does not establish (`docs/CROSS_VALIDATION.md`)
-- [ ] Guard the comparison in CI: skip cleanly without Suricata, assert the corroboration/gap/benign contracts with it
+- [x] Guard the comparison in CI: skip cleanly without Suricata, assert the corroboration/gap/benign contracts with it
