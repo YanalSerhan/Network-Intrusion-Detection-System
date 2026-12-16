@@ -1,0 +1,5 @@
+slice,dataset_label,expected,detectors_fired,verdict
+real_benign,Benign (pre-attack baseline),,arp_spoofing|port_scan,false_positive
+real_port_scan,"Port scan (nmap, via NAT)",port_scan,port_scan|ssh_brute_force|suspicious_port|syn_flood,detected_with_noise
+real_ddos,DDoS LOIT (to victim :80),syn_flood,port_scan|syn_flood,detected_with_noise
+real_botnet,Botnet ARES C2,beaconing,,missed
