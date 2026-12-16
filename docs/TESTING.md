@@ -15,7 +15,8 @@ uv run pytest -m performance  # throughput and latency floors
 ```
 
 Reports land in `reports/` on every run — `coverage.xml` for tooling,
-`htmlcov/` to read, `junit.xml` for CI's test view. The directory is
+`htmlcov/` to read, `junit.xml` for CI's test view, and `pytest.log` for
+plain-text failure tracebacks and captured logs. The directory is
 git-ignored; CI uploads it as an artifact with `if: always()`, so the failing
 run is the one whose reports you can actually read.
 

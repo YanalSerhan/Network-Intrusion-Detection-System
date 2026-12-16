@@ -44,6 +44,8 @@ from tests.fixtures.sdk import (  # noqa: F401
 )
 from tests.fixtures.threat_intel import _no_proxy_env, gatekeeper  # noqa: F401
 
+pytest_plugins = ["tests.fixtures.pytest_log"]
+
 
 @pytest.fixture(autouse=True)
 def isolated_database(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> str:
