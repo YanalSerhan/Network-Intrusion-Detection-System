@@ -86,3 +86,6 @@ mutants/
 
 # Jupyter
 .ipynb_checkpoints/
+
+# Bundles delivered by Claude; build artefacts, not source.
+Claude outputs/
