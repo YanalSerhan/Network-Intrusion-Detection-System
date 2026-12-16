@@ -50,9 +50,17 @@ jobs:
         # `--version` exercises the whole import graph: the console script, the
         # package, and every module the CLI touches on its way to printing a
         # string. A broken install fails here rather than in a running stack.
+        # The expected value is read from the source rather than written here:
+        # pinning the literal means the first version bump fails this job for
+        # no reason, and the fix looks like a CI flake.
         run: |
+          expected=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' \
+            src/network_defender/shared/version.py)
+          test -n "$expected" || { echo "::error::no version in version.py"; exit 1; }
           docker run --rm network-defender:ci version
-          test "$(docker run --rm network-defender:ci --version)" = "1.00"
+          actual=$(docker run --rm network-defender:ci --version)
+          test "$actual" = "$expected" \
+            || { echo "::error::image reports $actual, source says $expected"; exit 1; }
 
       - name: It does not run as root
         # The Dockerfile contract test asserts the USER instruction exists;
