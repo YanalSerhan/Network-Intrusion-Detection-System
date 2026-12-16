@@ -10,6 +10,37 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versions are [PEP 440](https://peps.python.org/pep-0440/); note that `1.00`
 normalises to `1.0` in installed distribution metadata.
 
+## [Unreleased]
+
+The version does not move: nothing an outside caller depends on changed — no
+package surface, REST API, configuration schema or detector behaviour. These
+are additions alongside the system, not to it.
+
+### Added
+
+- **Cross-validation against Suricata (Milestone 23).** The detectors were
+  measured only against a corpus this project builds and scores itself. The
+  same captures now replay through Suricata, an independent IDS configured to
+  the detectors' own operating points, and the verdicts are compared
+  (`scripts/crossval/`, `research/cross_validation.csv`,
+  `docs/CROSS_VALIDATION.md`). Where a signature can be written the two engines
+  corroborate; three attack classes (ARP spoofing, DNS tunnelling, beaconing)
+  cannot be expressed as a signature at all; and the comparison surfaced that
+  the shipped data-exfiltration threshold leaves Network Defender silent on its
+  own sample capture.
+- **npm dependency auditing in CI.** The `dependency-audit` job audited only
+  the Python tree; it now audits the dashboard's npm tree too, at `moderate`
+  for shipped code and `high` for build tooling, guarded by
+  `tests/unit/deployment/test_security_workflow.py`.
+
+### Fixed
+
+- **The Docker stack job read the wrong level of the health payload** and
+  failed with `KeyError: 'dialect'` on a healthy stack; the assertion moved to
+  `scripts/ci/assert_stack_health.py`, tested against a real payload.
+- **Dashboard dependency advisories**, including two critical issues in the
+  test runner; `npm audit` now reports zero across the tree.
+
 ## [1.00] — Milestone 21
 
 First version worth numbering. The milestones before this one built the
