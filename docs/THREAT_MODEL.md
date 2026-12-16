@@ -197,9 +197,16 @@ network: which hosts exist, what services they run, what is noisy.
 - `uv.lock` pins every dependency; CI installs `--frozen`, so a drifted lock
   fails rather than resolving something new.
 - gitleaks scans tree and history on every push and weekly.
-- A dependency audit runs in CI.
-- **Residual risk:** a compromised upstream release that the audit has not yet
-  learned about.
+- Both dependency trees are audited in CI: `pip-audit --strict` for Python,
+  and `npm audit` for the dashboard -- at `moderate` for what is served to a
+  browser, `high` for the build and test tooling. Until this was added the npm
+  tree was not audited at all, and the dashboard shipped a known react-router
+  advisory for as long as the job had existed.
+- **Residual risk:** a compromised upstream release that neither audit has yet
+  learned about. Note also that an advisory database records what is known,
+  not what is exploitable here -- the react-router finding above was an
+  SSR-only denial of service, and this dashboard renders entirely in the
+  browser.
 
 ## Deployment assumptions
 

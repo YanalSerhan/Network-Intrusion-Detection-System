@@ -56,7 +56,36 @@ jobs:
       - name: Install dependencies
         run: uv sync --all-groups --frozen
 
-      - name: Audit dependencies for known vulnerabilities
+      - name: Audit Python dependencies for known vulnerabilities
         # A sensor is a high-value target and pulls in a parser stack; a known
         # CVE in it is as much a way in as a bug in our own code.
         run: uvx pip-audit --strict --requirement <(uv export --format requirements-txt --no-hashes)
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dashboard dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Audit dashboard dependencies that reach a browser
+        # Stricter than the tier below, because these ship: whatever is in
+        # `dependencies` is served to whoever opens the dashboard, and an
+        # operator reading alerts is exactly the person not to serve a known
+        # advisory to.
+        working-directory: frontend
+        run: npm audit --omit=dev --audit-level=moderate
+
+      - name: Audit the dashboard build and test tooling
+        # `devDependencies` do not ship, but they execute here, on every push,
+        # with a checkout and a token. The two criticals this gate was added
+        # for were a path traversal and a prototype-pollution RCE in the test
+        # runner itself. High and above only: the dev tree carries a steady
+        # drip of moderate ReDoS advisories in transitive build deps, and a
+        # gate that is red by default is a gate people learn to ignore.
+        working-directory: frontend
+        run: npm audit --audit-level=high
