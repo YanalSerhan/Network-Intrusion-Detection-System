@@ -1,0 +1,45 @@
+# Network Defender cross-validation rule set for Suricata.
+#
+# These are not the shipped product. They exist so a second, independent
+# engine can be run over the same captures Network Defender is tested on, and
+# the two compared. See docs/CROSS_VALIDATION.md and scripts/crossval/.
+#
+# Each rule is set to the SAME operating point as the matching detector in
+# config/detectors.json -- same count, same window -- so the comparison
+# isolates how the two engines decide, not how each was tuned. The thresholds
+# are copied from that file; if it changes, these should be re-checked against
+# it. The SID range 1000000+ is the local-rule range reserved for exactly this.
+#
+# Seven of Network Defender's twelve categories appear here. The other five --
+# ARP spoofing, DNS tunnelling, beaconing, data exfiltration, lateral movement
+# -- are absent on purpose: each needs state a per-packet signature does not
+# keep (L2 address tables, query-name entropy, inter-arrival periodicity, flow
+# byte totals, distinct-peer counts), so no rule at any threshold expresses
+# them. That absence is a result, recorded in crossval/taxonomy.py.
+#
+# A note on precision: these count packets, which is what a signature can do.
+# A port scan is "15 SYNs from one source"; so is the first second of a SYN
+# flood, and so is one host opening many connections. The rules therefore
+# cannot tell those behaviours apart -- which is the point the comparison
+# makes, not a bug to tune away.
+
+# TcpPortScanDetector: 15 unique ports / 10 s (counted here as 15 SYNs by src).
+alert tcp any any -> any any (msg:"ND-XVAL PORT_SCAN"; flags:S,12; threshold:type both, track by_src, count 15, seconds 10; sid:1000001; rev:1;)
+
+# SynFloodDetector: 40 SYN / 1 s to one destination.
+alert tcp any any -> any any (msg:"ND-XVAL SYN_FLOOD"; flags:S,12; threshold:type both, track by_dst, count 40, seconds 1; sid:1000002; rev:1;)
+
+# UdpFloodDetector: 75 UDP / 1 s to one destination.
+alert udp any any -> any any (msg:"ND-XVAL UDP_FLOOD"; threshold:type both, track by_dst, count 75, seconds 1; sid:1000003; rev:1;)
+
+# IcmpFloodDetector: 20 echo requests / 1 s to one destination.
+alert icmp any any -> any any (msg:"ND-XVAL ICMP_FLOOD"; itype:8; threshold:type both, track by_dst, count 20, seconds 1; sid:1000004; rev:1;)
+
+# SshBruteForceDetector: 12 connections / 60 s to port 22 from one source.
+alert tcp any any -> any 22 (msg:"ND-XVAL SSH_BRUTE_FORCE"; flags:S,12; threshold:type both, track by_src, count 12, seconds 60; sid:1000005; rev:1;)
+
+# HttpBruteForceDetector: 20 connections / 60 s to port 80 from one source.
+alert tcp any any -> any 80 (msg:"ND-XVAL HTTP_BRUTE_FORCE"; flags:S,12; threshold:type both, track by_src, count 20, seconds 60; sid:1000006; rev:1;)
+
+# SuspiciousPortDetector: any connection to a known implant/C2 port.
+alert tcp any any -> any [6667,31337,4444,4445] (msg:"ND-XVAL SUSPICIOUS_PORT"; flags:S,12; sid:1000007; rev:1;)

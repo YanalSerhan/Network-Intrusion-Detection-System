@@ -463,3 +463,18 @@
 - [ ] GitHub Actions CI passes (lint, type-check, tests, coverage, security scan, Docker build)
 - [ ] Git history is clean with meaningful commit messages and tagged releases
 - [ ] Final review against ISO/IEC 25010 quality characteristics completed
+
+---
+
+## Milestone 23 — External Cross-Validation
+
+Beyond the original plan. The detectors were measured only against a corpus
+this project built and scores itself; this milestone replays that corpus
+through a second, independent engine (Suricata) and compares the verdicts. See
+`docs/CROSS_VALIDATION.md`.
+
+- [x] Author a Suricata rule set at the detectors' own operating points (`config/suricata/network-defender.rules`)
+- [ ] Build a harness that replays the corpus through both engines and folds their findings to one category vocabulary (`scripts/crossval/`)
+- [ ] Commit deterministic, reproducible results (`research/cross_validation.csv`)
+- [ ] Document the method, the three findings, and what it does not establish (`docs/CROSS_VALIDATION.md`)
+- [ ] Guard the comparison in CI: skip cleanly without Suricata, assert the corroboration/gap/benign contracts with it
