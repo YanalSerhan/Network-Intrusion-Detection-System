@@ -105,18 +105,14 @@ jobs:
         run: docker compose up -d --build --wait --wait-timeout 300 database api
 
       - name: The API is healthy and migrated
+        # The assertion lives in a script so tests/unit/ci can run it against
+        # a payload the real API produced; the inline version it replaces read
+        # the wrong nesting level and failed on a healthy stack.
         run: |
           curl -fsS --retry 10 --retry-delay 3 --retry-all-errors \
             http://localhost:8000/api/v1/health/live
           curl -fsS http://localhost:8000/api/v1/health | tee /tmp/health.json
-          python -c "
-          import json, sys
-          health = json.load(open('/tmp/health.json'))
-          database = health['components']['database']
-          assert database['status'] == 'ok', database
-          assert database['dialect'] == 'postgresql', database
-          print('database:', database['dialect'], database['status'])
-          "
+          python3 scripts/ci/assert_stack_health.py /tmp/health.json postgresql
 
       - name: The dashboard is served, and as itself
         # theme.js must come back as JavaScript. Served as HTML by an

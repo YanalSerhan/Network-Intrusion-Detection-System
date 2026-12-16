@@ -213,6 +213,33 @@ If the sensor reports zero packets, in order: is `ND__CAPTURE__INTERFACE` an
 interface that exists on the host; is the service on `network_mode: host`; and
 does it have `NET_RAW`. The first is the usual answer.
 
+### Confirming the backend
+
+Each component in `/api/v1/health` reports a `status` beside a `detail`
+object; the backend-specific fields are inside `detail`, not next to it:
+
+```json
+"database": {
+  "status": "ok",
+  "detail": {"dialect": "postgresql", "schema_revision": "cdf91f36b18f", ...}
+}
+```
+
+The check worth running after a deploy is that `dialect` says what you
+expect. A stack that fell back to the bundled SQLite file reports `status:
+"ok"` and serves traffic perfectly well — it is simply writing the alerts
+somewhere nobody will look for them. CI runs the same assertion:
+
+```bash
+curl -s localhost:8000/api/v1/health > /tmp/health.json
+python3 scripts/ci/assert_stack_health.py /tmp/health.json postgresql
+```
+
+Two components report `degraded` on an API-only container and are expected
+to: `detection`, which loads no detectors because the sensor does detection,
+and `threat_intel` when no providers are configured. Neither holds back the
+overall `status`.
+
 ## What is not here
 
 - **No Kubernetes manifests.** The stack is three services on one host; a
