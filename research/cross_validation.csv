@@ -1,0 +1,14 @@
+capture,truth,defender,suricata,defender_verdict,suricata_verdict,agree
+arp_spoofing,arp_spoofing,arp_spoofing,,detected,missed,no
+beaconing,beaconing,beaconing,,detected,missed,no
+benign,,,,clean,clean,yes
+data_exfiltration,data_exfiltration,,port_scan,missed,misclassified,no
+dns_tunneling,dns_tunneling,dns_tunneling,,detected,missed,no
+http_brute_force,http_brute_force,http_brute_force,http_brute_force,detected,detected,yes
+icmp_flood,icmp_flood,icmp_flood,icmp_flood,detected,detected,yes
+lateral_movement,lateral_movement,lateral_movement,port_scan,detected,misclassified,no
+ssh_brute_force,ssh_brute_force,ssh_brute_force,ssh_brute_force,detected,detected,yes
+suspicious_port,suspicious_port,suspicious_port,suspicious_port,detected,detected,yes
+syn_flood,syn_flood,syn_flood,http_brute_force|port_scan|syn_flood,detected,detected_with_noise,no
+tcp_port_scan,port_scan,port_scan,port_scan,detected,detected,yes
+udp_flood,udp_flood,udp_flood,udp_flood,detected,detected,yes
