@@ -64,6 +64,14 @@ which is the case for a behavioural detector existing beside a signature one.
 [docs/CROSS_VALIDATION.md](docs/CROSS_VALIDATION.md) has the comparison, and
 the one capture it showed Network Defender itself misses.
 
+Both of those still use traffic this project made. Replaying a day of real
+captured traffic — [CIC-IDS2017](docs/REAL_TRAFFIC_EVALUATION.md) — is less
+kind, and more useful: the detectors catch the real scan and the real flood,
+but they also false-positive on benign background traffic, miss a real botnet
+whose beacon is not metronomic, and flag a scan's *victim* as a scanner from
+its own replies. None of that was visible against the synthetic corpus, and all
+of it is now a recorded limitation.
+
 Saying so here rather than shipping quietly is the point: a control someone
 believes in and does not have is worse than one they know they lack.
 
@@ -214,7 +222,7 @@ a bad value fails fast and names itself. See
 | **Start here** | [Example attacks](docs/EXAMPLE_ATTACKS.md) · [How detections work](docs/DETECTORS.md) · [Dashboard](docs/UI.md) |
 | **Running it** | [Deployment](docs/DEPLOYMENT.md) · [Configuration](docs/CONFIGURATION.md) · [REST API](docs/API.md) · [Observability](docs/OBSERVABILITY.md) · [Credentials](docs/CREDENTIALS.md) |
 | **Understanding it** | [Architecture](docs/ARCHITECTURE.md) · [Alert system](docs/ALERT_SYSTEM.md) · [Threat intel](docs/THREAT_INTEL.md) · [Rule schema](docs/RULE_SCHEMA.md) |
-| **Judging it** | [Quality (ISO 25010)](docs/QUALITY.md) · [Threat model](docs/THREAT_MODEL.md) · [Building blocks](docs/BUILDING_BLOCKS.md) · [Detection tuning](docs/DETECTION_TUNING.md) · [Sensitivity method](docs/SENSITIVITY_ANALYSIS.md) · [Cross-validation vs Suricata](docs/CROSS_VALIDATION.md) · [Roadmap and limitations](docs/ROADMAP.md) |
+| **Judging it** | [Quality (ISO 25010)](docs/QUALITY.md) · [Threat model](docs/THREAT_MODEL.md) · [Building blocks](docs/BUILDING_BLOCKS.md) · [Detection tuning](docs/DETECTION_TUNING.md) · [Sensitivity method](docs/SENSITIVITY_ANALYSIS.md) · [Cross-validation vs Suricata](docs/CROSS_VALIDATION.md) · [Real-traffic evaluation](docs/REAL_TRAFFIC_EVALUATION.md) · [Roadmap and limitations](docs/ROADMAP.md) |
 | **Working on it** | [Contributing](CONTRIBUTING.md) · [Developer guide](docs/DEVELOPER_GUIDE.md) · [Testing](docs/TESTING.md) · [Conventions](docs/CONVENTIONS.md) |
 | **Extending it** | [Writing a detector, provider or channel](docs/EXTENDING.md) · [Rule schema](docs/RULE_SCHEMA.md) · [Changelog](CHANGELOG.md) |
 | **History** | [PLAN](docs/PLAN.md) · [PRD](docs/PRD.md) · [Code review](docs/CODE_REVIEW.md) · [TODO](docs/TODO.md) |

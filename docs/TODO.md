@@ -488,5 +488,5 @@ not make: one day of CIC-IDS2017. See `docs/REAL_TRAFFIC_EVALUATION.md`.
 
 - [x] Fetch-and-verify + slice recipe for one real capture, committed without the 8 GB file (`scripts/realtraffic/`)
 - [x] Replay real slices through the detectors and score against the dataset's labels (`scripts/run_real_evaluation.py`, `research/real_traffic_evaluation.csv`)
-- [ ] Write up the findings honestly — benign false positives, the missed botnet, backscatter, over-firing (`docs/REAL_TRAFFIC_EVALUATION.md`)
+- [x] Write up the findings honestly — benign false positives, the missed botnet, backscatter, over-firing (`docs/REAL_TRAFFIC_EVALUATION.md`)
 - [ ] Record the real-traffic findings as known limitations (`docs/ROADMAP.md`)

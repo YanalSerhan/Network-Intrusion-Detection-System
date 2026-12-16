@@ -18,6 +18,15 @@ are additions alongside the system, not to it.
 
 ### Added
 
+- **Evaluation against real traffic (Milestone 24).** The detectors were
+  replayed against one day of CIC-IDS2017 — real captured traffic, not this
+  project's synthetic corpus (`scripts/realtraffic/`,
+  `research/real_traffic_evaluation.csv`, `docs/REAL_TRAFFIC_EVALUATION.md`).
+  It caught the real scan and flood but exposed what the synthetic corpus hid:
+  false positives on benign background traffic, a real botnet missed because
+  its C2 beacon is not metronomic, and a scan's victim flagged as a scanner
+  from its own replies. All recorded as known limitations in `docs/ROADMAP.md`.
+  The 8.8 GB capture is not committed — the recipe and results are.
 - **Cross-validation against Suricata (Milestone 23).** The detectors were
   measured only against a corpus this project builds and scores itself. The
   same captures now replay through Suricata, an independent IDS configured to
