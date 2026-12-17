@@ -625,3 +625,21 @@ consolidate, and present it well.
 
 - [ ] Record a 2–3 minute walkthrough: the system running in AWS, mirrored traffic reaching the sensor, a detection firing, the alert appearing in the dashboard, and the same alert retrieved historically through the REST API
 - [ ] Link it near the top of the README so a reviewer can watch it work in under three minutes
+
+---
+
+## Milestone 30 — Operational Monitoring (health, metrics, SLOs, alerting)
+
+The system has readiness (`/api/v1/health`) and liveness (`/api/v1/health/live`)
+probes, exposes capture drop *counts* in the health payload, and samples
+packets-per-second for the dashboard — but it does not present the canonical
+operational surface an operator expects: short-named probes, a scrapeable
+metrics endpoint, explicit SLOs, and alerting when they are breached. The
+building blocks exist; this milestone turns them into an operations story.
+
+- [ ] Expose `/healthz` (liveness) and `/readyz` (readiness) as canonical aliases of the existing probes, so orchestrators and uptime checks find them where they look
+- [ ] Add a Prometheus-format `/metrics` endpoint exposing the signals that matter operationally: capture **drop rate** (derived from the existing counters), **seconds-since-last-packet**, packets/sec, parse-failure rate, alerts raised, detector-evaluation latency, database up/down, and threat-intel circuit state
+- [ ] Track and expose **seconds-since-last-packet** — a silent sensor receiving nothing is the failure a cumulative packet counter hides, and the single most important freshness signal for an IDS
+- [ ] Define SLOs explicitly and write them down: capture freshness (seconds-since-last-packet under a threshold), drop rate under a budget, API availability and latency
+- [ ] Alert on SLO breach — CloudWatch metric alarms (or Prometheus alerting rules) with an SNS topic, wired into `deploy/aws/` so a mirror session dying or the sensor going silent pages someone
+- [ ] Document the operational surface in `docs/OBSERVABILITY.md`: the endpoints, every exported metric and its meaning, the SLOs, and what each alarm indicates
