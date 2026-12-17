@@ -74,7 +74,12 @@ terraform apply
 `apply` prints the outputs you need next:
 
 - `deploy_role_arn` → set as a repository **variable** `AWS_DEPLOY_ROLE_ARN`
-  (Settings → Secrets and variables → Actions → Variables).
+  (Settings → Secrets and variables → Actions → Variables). Read it with
+  `terraform output -raw deploy_role_arn` and paste the bare ARN: the plain
+  `terraform output` wraps strings in quotes, and a value stored as
+  `"arn:aws:iam::...:role/..."` makes configure-aws-credentials reject it as a
+  role name ("Source Account ID is needed..."). The variable must hold the ARN
+  with no surrounding quotes.
 - `ecr_repository_url`, `alb_url`.
 
 Then deploy the first image: run the **deploy** workflow (Actions tab → deploy
