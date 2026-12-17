@@ -69,6 +69,12 @@ variable "db_username" {
   default     = "defender"
 }
 
+variable "db_backup_retention_period" {
+  description = "Days of automated RDS backups. The AWS Free plan requires 0; raise it (e.g. 7) on a paid plan for real data."
+  type        = number
+  default     = 0
+}
+
 variable "image_tag" {
   description = "Container image tag to run. The deploy workflow overrides this per push; the default lets the first apply stand up the service before any image exists."
   type        = string
