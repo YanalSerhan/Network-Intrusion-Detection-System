@@ -516,3 +516,55 @@ under the strict CSP, and a fresh cloud stack had nothing to show. See
 - [x] Scope the one CSP exception ReDoc needs to the `/redoc` response, leaving the application's own policy untouched
 - [x] Bundle the sample captures in the image and document a one-off ECS task that replays one into RDS to populate the dashboard (`docs/AWS_DEPLOYMENT.md`)
 - [x] Add an `api_auth_enabled` switch so a self-contained demo can show the dashboard with data
+
+---
+
+## Milestone 27 — Frontend Design System & Visual Refinement
+
+The frontend works, is accessible, and already themes through semantic tokens
+in `frontend/src/styles/theme.css` — but its visual language is functional
+rather than crafted. This milestone treats the whole surface as one designed
+system — the React dashboard and its pages, the shared components, the root
+landing page, and the self-hosted API docs — and raises it to something
+professional, modern and elegant, without losing the token discipline and the
+accessibility commitments (skip links, ARIA structure, AA contrast, colour
+never the only signal) already in place.
+
+**Design foundation**
+
+- [ ] Write a short design-principles note (voice, density, personality, when to use motion and colour) that the pages are then held to, so "modern and elegant" is a standard rather than a mood
+- [ ] Rework the token system in `theme.css` into deliberate scales: spacing, a typographic scale (size, weight, line-height), elevation/shadow, radii and motion — all semantic, defined for both themes
+- [ ] Settle the colour system: a refined neutral ramp, one brand accent with tints and shades, and the severity ramp re-verified for WCAG AA contrast on both surfaces
+- [ ] Choose a typeface — a self-hosted pairing (CSP-safe, no CDN) or a deliberate system-font stack — and set up fluid, responsive type
+
+**Layout & navigation**
+
+- [ ] Redesign the app chrome (header, primary nav, theme toggle, live-connection status) into a confident modern shell, keeping the skip link and ARIA landmarks
+- [ ] A responsive layout system with consistent page gutters and max-width that reads well from phone to wide desktop, with no horizontal scroll at any breakpoint
+
+**Pages**
+
+- [ ] Overview: a dashboard that reads at a glance — stat tiles, the packets-per-second chart, top sources and destinations, protocol mix, recent alerts — with real visual hierarchy
+- [ ] Alerts: a scannable triage view with filtering, severity treatment and a density suited to working a queue
+- [ ] Alert detail: a clear record an analyst can act from — evidence, MITRE mapping, threat intelligence, captured packets
+- [ ] Rules: a legible management and status view for the signature rules
+- [ ] Root landing page (`api/landing.py`): bring it into the same design language as the app rather than a separate look
+
+**Components**
+
+- [ ] Refine the shared components to one consistent spec: Card, StatTile, SeverityBadge, ConnectionBadge, BarList, AlertTable, PacketViewer, ThreatIntelPanel
+- [ ] Give the charts (PpsChart, BarList) a proper data-visualisation treatment — considered categorical/sequential colour, axes, legends and tooltips (follow the dataviz guidance)
+- [ ] Design the loading / empty / error states (`States.tsx`): skeletons, meaningful empty states, recoverable errors — not framework defaults
+
+**Cross-cutting**
+
+- [ ] Purposeful motion and micro-interactions, honouring `prefers-reduced-motion`
+- [ ] Dark and light themes polished to parity; confirm the pre-paint theme script still prevents a flash of the wrong theme
+- [ ] Accessibility pass: focus-visible treatment, keyboard flows, labels, and target sizes to WCAG 2.2 AA
+- [ ] Theme the self-hosted Swagger/ReDoc to the brand (CSP-safe) so `/docs` matches the rest of the surface
+
+**Verification**
+
+- [ ] Screenshot every page in both themes at phone, tablet and desktop widths and review them as a set for consistency
+- [ ] Keep the frontend lint, type-check and tests green; add visual checks where they earn their place
+- [ ] Hold the bundle-size budget and the accessibility/Lighthouse scores — elegance that regresses either is not finished
