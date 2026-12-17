@@ -18,6 +18,15 @@ are additions alongside the system, not to it.
 
 ### Added
 
+- **Cloud Phase 2 — live detection (Milestone 28).** The AWS deployment can now
+  watch real traffic, not just serve a dashboard: `enable_phase2 = true`
+  provisions a sensor EC2 that decapsulates VPC-mirrored traffic on a VXLAN
+  interface and runs the sensor container against it, a small workload EC2 to
+  watch, and the traffic-mirror session between them, all reached over SSM
+  (`deploy/aws/phase2_*.tf`, `templates/`). Alerts land in the same RDS the
+  dashboard reads. Off by default, so Phase 1 stays cheap. Authored to best
+  practice and validated on apply; `docs/AWS_DEPLOYMENT.md` has the demo
+  walkthrough and a troubleshooting section for the live-packet parts.
 - **A demo seed for the cloud dashboard (Milestone 26).** The image now bundles
   the sample captures at `/opt/samples/`, and `docs/AWS_DEPLOYMENT.md` documents
   a one-off ECS task that replays one into RDS so a fresh deployment can show

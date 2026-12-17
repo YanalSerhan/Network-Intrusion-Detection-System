@@ -60,6 +60,18 @@ def test_deploy_is_manual_not_automatic() -> None:
     assert not re.search(r"^\s*push:", trigger, re.MULTILINE), "deploy must not run on push"
 
 
+def test_the_workflow_also_publishes_latest() -> None:
+    """
+    The Phase 2 sensor pulls `:latest`, so every deploy must move that tag.
+
+    Without this the sensor would pin whatever `:latest` happened to exist when
+    it was first launched, and never pick up a new build.
+    """
+    text = WORKFLOW.read_text(encoding="utf-8")
+
+    assert ":latest" in text
+
+
 def test_the_oidc_trust_is_scoped_to_one_repository() -> None:
     """A deploy role trusting every repo would let any GitHub repo assume it."""
     iam = TERRAFORM_IAM.read_text(encoding="utf-8")

@@ -136,18 +136,83 @@ expire when the job ends. Nothing long-lived is stored.
 `tests/unit/deployment/test_deploy_workflow.py` asserts the workflow keeps this
 shape.
 
-## Phase 2 — live detection (not built here)
+## Phase 2 — live detection
 
-To make this an IDS watching real cloud traffic rather than a management
-surface, add the sensor:
+This turns the stack from a management surface into an IDS watching real cloud
+traffic. It is **off by default** (`enable_phase2 = false`) because it adds
+always-on EC2 cost; set it true to provision everything below.
 
-1. Run the sensor container on an EC2 instance (Fargate cannot receive mirrored
-   traffic).
-2. Create a **VPC Traffic Mirror session** from the ENI of a workload you want
-   watched to the sensor instance.
-3. Mirrored packets arrive **VXLAN-encapsulated on UDP 4789**, so the sensor
-   host needs a VXLAN interface to decapsulate before the capture layer sees
-   them. That decapsulated interface is what `capture.interface` points at.
+> **Not verifiable without an apply.** Unlike Phase 1, this is live packet
+> infrastructure — traffic mirroring, VXLAN decapsulation, raw-socket capture —
+> that cannot be checked short of running it. The Terraform is written to AWS
+> best practice and `plan`-clean by construction, but the first real run may
+> need a round of tuning (the troubleshooting section is here for that reason).
+
+### What it provisions
+
+```mermaid
+graph LR
+    WL[workload EC2] -- traffic --> ENI[its ENI]
+    ENI -- VPC Traffic Mirror session --> TGT[sensor ENI]
+    TGT -- VXLAN / UDP 4789 --> VX[vxlan0 decap]
+    VX --> SEN[sensor container]
+    SEN -- alerts --> RDS[(RDS)]
+    RDS --> DASH[dashboard]
+```
+
+- A **sensor EC2 instance** (Nitro) whose cloud-init builds a `vxlan0`
+  interface to decapsulate mirrored packets, then runs the sensor container
+  (`--network host`, `NET_RAW`/`NET_ADMIN` only) capturing on `vxlan0` and
+  writing alerts to the same RDS the dashboard reads.
+- A small **workload EC2 instance** — the thing being watched. A Fargate ENI
+  cannot be a mirror source, so the demo needs a real instance; this one runs a
+  web server for benign baseline traffic and ships `nmap`.
+- A **VPC Traffic Mirror** filter, target (the sensor's ENI) and session
+  (source: the workload's ENI). Both instances are reached over **SSM Session
+  Manager** — no SSH keys, no inbound ports.
+
+### Run it
+
+Push an image first (the sensor pulls `:latest`, which the deploy workflow now
+publishes), then:
+
+```bash
+cd deploy/aws
+terraform apply -var enable_phase2=true    # review the plan; ~5 min
+```
+
+### See a detection
+
+```bash
+# 1. SSM into the workload (id from `terraform output workload_instance_id`)
+aws ssm start-session --target <workload_instance_id>
+
+# 2. Generate a scan the sensor will see (the exact line is an output):
+sudo nmap -sS -p1-500 <sensor_private_ip>
+```
+
+Within a few seconds the sensor detects the port scan and writes it to RDS, and
+it appears in the dashboard (view it through Swagger with the API key, or with
+`api_auth_enabled = false`, as in "Seeing the dashboard with real data" above).
+
+### Troubleshooting
+
+Live mirroring has a few moving parts; if no alerts appear, work down this list
+on the sensor host (`aws ssm start-session --target <sensor_instance_id>`):
+
+- **Is traffic arriving?** `sudo tcpdump -ni vxlan0` should show the mirrored
+  packets. If `vxlan0` is empty but `sudo tcpdump -ni any udp port 4789` shows
+  VXLAN, the decap interface's VNI does not match the session — both are set by
+  `var.vxlan_vni`.
+- **Is the container capturing?** `docker logs sensor`. A permission error on
+  the raw socket means this host's Docker did not grant the non-root user the
+  added capabilities; add `--user root` to the `docker run` in
+  `templates/sensor_userdata.sh.tftpl` and re-launch.
+- **MTU.** Mirrored packets carry VXLAN overhead; if large packets are truncated
+  the detectors still fire on the scan, but set `vxlan0`'s MTU below the
+  underlay if you see drops.
+- **Interface name.** The template derives the underlay from the default route;
+  on a non-Nitro type it may differ. Nitro (t3+/m5+) is required anyway.
 
 ## Phase 3 — cloud-native findings (not built here)
 

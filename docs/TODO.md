@@ -568,3 +568,20 @@ never the only signal) already in place.
 - [ ] Screenshot every page in both themes at phone, tablet and desktop widths and review them as a set for consistency
 - [ ] Keep the frontend lint, type-check and tests green; add visual checks where they earn their place
 - [ ] Hold the bundle-size budget and the accessibility/Lighthouse scores — elegance that regresses either is not finished
+
+---
+
+## Milestone 28 — Cloud Phase 2: Live Detection (VPC Traffic Mirroring)
+
+Turns the AWS deployment from a management surface into an IDS watching real
+cloud traffic. Gated behind `enable_phase2` so Phase 1 stays cheap. Authored to
+AWS best practice and validated on `terraform apply` against a real account
+(live packet infrastructure cannot be tested short of running it). See
+`docs/AWS_DEPLOYMENT.md`.
+
+- [x] A sensor EC2 instance that builds a VXLAN decap interface and runs the sensor container against it, writing alerts to the same RDS the dashboard reads (`deploy/aws/phase2_compute.tf`, `templates/sensor_userdata.sh.tftpl`)
+- [x] A watched workload EC2 (a Fargate ENI cannot be a mirror source), with a baseline web server and `nmap`, reachable over SSM — no SSH keys (`templates/workload_userdata.sh.tftpl`)
+- [x] A VPC Traffic Mirror filter, target and session copying the workload's traffic to the sensor (`deploy/aws/phase2_mirroring.tf`)
+- [x] Let the sensor reach RDS, and publish a `:latest` image tag the sensor tracks (`deploy/aws/network.tf`, `.github/workflows/deploy.yml`, guarded by a test)
+- [x] Document the run, a scan-to-detection demo walkthrough, and a troubleshooting section for the fragile parts — VNI match, MTU, the capability model, interface naming (`docs/AWS_DEPLOYMENT.md`)
+- [ ] Validate end to end on a real account: apply, scan the workload, confirm the alert reaches the dashboard — the one step this environment cannot do

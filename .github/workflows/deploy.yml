@@ -61,6 +61,11 @@ jobs:
           image="$REGISTRY/$ECR_REPOSITORY:$TAG"
           docker build -t "$image" .
           docker push "$image"
+          # Also publish :latest. The API service pins the exact tag it
+          # deploys; the Phase 2 sensor (an EC2 instance, not part of this
+          # rollout) pulls :latest so it tracks the most recent build.
+          docker tag "$image" "$REGISTRY/$ECR_REPOSITORY:latest"
+          docker push "$REGISTRY/$ECR_REPOSITORY:latest"
           echo "image=$image" >> "$GITHUB_OUTPUT"
 
       - name: Fetch the current task definition
