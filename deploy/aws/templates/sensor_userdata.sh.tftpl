@@ -1,0 +1,38 @@
+#!/bin/bash
+# The sensor host. It decapsulates mirrored traffic and runs the sensor
+# container against it, writing alerts to the same database the API reads.
+set -euxo pipefail
+exec > >(tee /var/log/nd-sensor-init.log) 2>&1
+
+dnf install -y docker
+systemctl enable --now docker
+
+# AWS Traffic Mirroring delivers copies of the source's packets VXLAN-
+# encapsulated on UDP 4789. A vxlan interface carrying the session's VNI
+# decapsulates them, so the original inner packets appear on vxlan0 -- which
+# is what the sensor captures. The underlay interface is whatever carries the
+# default route (ens5 on a Nitro instance).
+IFACE=$(ip -o -4 route show to default | awk '{print $5; exit}')
+LOCAL_IP=$(ip -o -4 addr show dev "$IFACE" | awk '{print $4}' | cut -d/ -f1)
+ip link add vxlan0 type vxlan id ${vni} local "$LOCAL_IP" dev "$IFACE" dstport 4789
+ip link set vxlan0 up
+
+# Log in to ECR and fetch the image. Retried: on a first-ever deploy the
+# instance can boot before any image has been pushed.
+aws ecr get-login-password --region ${region} | docker login --username AWS --password-stdin ${registry}
+until docker pull ${image}; do echo "waiting for ${image} in ECR..."; sleep 20; done
+
+DB_PASSWORD=$(aws secretsmanager get-secret-value --region ${region} --secret-id ${db_secret} --query SecretString --output text)
+
+# Same privilege model as docker-compose: host network so the container sees
+# vxlan0, every capability dropped except the two a sniffer needs.
+docker run -d --restart always --name sensor --network host \
+  --cap-drop ALL --cap-add NET_RAW --cap-add NET_ADMIN \
+  -e ND__CAPTURE__INTERFACE=vxlan0 \
+  -e ND__CAPTURE__PROMISCUOUS_MODE=true \
+  -e DATABASE_HOST=${db_host} \
+  -e DATABASE_PORT=5432 \
+  -e DATABASE_NAME=${db_name} \
+  -e DATABASE_USER=${db_user} \
+  -e DATABASE_PASSWORD="$DB_PASSWORD" \
+  ${image} sensor

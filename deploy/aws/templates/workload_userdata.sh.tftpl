@@ -1,0 +1,20 @@
+#!/bin/bash
+# The watched workload. Its traffic is what the mirror session copies to the
+# sensor. It runs a small web server for a benign baseline, and ships nmap so
+# that over SSM you can generate a scan the sensor will detect (see the docs).
+set -euxo pipefail
+exec > >(tee /var/log/nd-workload-init.log) 2>&1
+
+dnf install -y nmap
+
+cat >/etc/systemd/system/demo-web.service <<'UNIT'
+[Unit]
+Description=Demo web server (benign baseline traffic)
+After=network-online.target
+[Service]
+ExecStart=/usr/bin/python3 -m http.server 80
+Restart=always
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl enable --now demo-web.service

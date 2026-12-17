@@ -102,11 +102,13 @@ resource "aws_security_group" "database" {
   vpc_id      = aws_vpc.main.id
 
   ingress {
-    description     = "PostgreSQL from the service only"
-    from_port       = 5432
-    to_port         = 5432
-    protocol        = "tcp"
-    security_groups = [aws_security_group.service.id]
+    description = "PostgreSQL from the API service, and the sensor when Phase 2 is on"
+    from_port   = 5432
+    to_port     = 5432
+    protocol    = "tcp"
+    # The splat is empty until Phase 2 creates the sensor SG, so this reads as
+    # "service only" for a Phase 1 deployment and gains the sensor when enabled.
+    security_groups = concat([aws_security_group.service.id], aws_security_group.sensor[*].id)
   }
 
   tags = { Name = "${var.project_name}-database" }

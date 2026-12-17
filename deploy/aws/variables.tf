@@ -86,3 +86,37 @@ variable "image_tag" {
   type        = string
   default     = "bootstrap"
 }
+
+# ---------------------------------------------------------------------------
+# Phase 2 — live detection via VPC Traffic Mirroring (off by default)
+# ---------------------------------------------------------------------------
+
+variable "enable_phase2" {
+  description = "Provision the sensor, a workload to watch, and a traffic-mirror session. Adds always-on EC2 cost; leave false to keep the cheap Phase 1 management surface."
+  type        = bool
+  default     = false
+}
+
+variable "sensor_instance_type" {
+  description = "EC2 type for the sensor. Must be Nitro (t3+/m5+ are). t3.micro is free-tier; t3.small is steadier for Docker plus capture."
+  type        = string
+  default     = "t3.small"
+}
+
+variable "workload_instance_type" {
+  description = "EC2 type for the watched workload. Must be Nitro to be a mirror source."
+  type        = string
+  default     = "t3.micro"
+}
+
+variable "sensor_image_tag" {
+  description = "Image tag the sensor pulls from ECR. The deploy workflow pushes `latest` alongside the commit SHA, so the sensor tracks the last deploy."
+  type        = string
+  default     = "latest"
+}
+
+variable "vxlan_vni" {
+  description = "VXLAN network identifier. The mirror session and the sensor's decap interface must agree; this sets both."
+  type        = number
+  default     = 100
+}

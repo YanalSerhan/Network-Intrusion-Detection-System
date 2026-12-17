@@ -42,3 +42,22 @@ output "service_security_group" {
   description = "Security group a one-off task must use to reach the database."
   value       = aws_security_group.service.id
 }
+
+# ---------------------------------------------------------------------------
+# Phase 2 (null until enable_phase2 = true)
+# ---------------------------------------------------------------------------
+
+output "sensor_instance_id" {
+  description = "The sensor EC2 instance; connect with: aws ssm start-session --target <id>."
+  value       = one(aws_instance.sensor[*].id)
+}
+
+output "workload_instance_id" {
+  description = "The watched workload; SSM into it to generate traffic the sensor will see."
+  value       = one(aws_instance.workload[*].id)
+}
+
+output "demo_scan_command" {
+  description = "Run this from inside the workload (over SSM) to trigger a detection."
+  value = var.enable_phase2 ? "sudo nmap -sS -p1-500 ${one(aws_instance.sensor[*].private_ip)}" : null
+}
