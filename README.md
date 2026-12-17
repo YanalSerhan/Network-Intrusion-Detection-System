@@ -149,6 +149,7 @@ uv run network-defender api --port 9000                # overrides api.port
 
 | URL | What it is |
 |---|---|
+| `/` | A landing page linking to the rest |
 | `/dashboard` | The SOC dashboard |
 | `/docs` | Swagger UI, with a request builder that works |
 | `/redoc` | The same contract as reference prose |

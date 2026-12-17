@@ -26,6 +26,7 @@ from fastapi import FastAPI
 
 from network_defender.api.docs_ui import mount_self_hosted_docs
 from network_defender.api.errors import register_error_handlers
+from network_defender.api.landing import mount_landing
 from network_defender.api.live.broadcaster import LiveBroadcaster
 from network_defender.api.middleware import CorrelationMiddleware
 from network_defender.api.routers import (
@@ -134,6 +135,7 @@ def create_app(
     app.add_middleware(CorrelationMiddleware)
     app.add_middleware(SecurityHeadersMiddleware)
     register_error_handlers(app)
+    mount_landing(app)  # the root landing page
     mount_self_hosted_docs(app)  # self-hosted /docs and /redoc
 
     for router in (alerts, packets, statistics, rules, health, config):
@@ -142,9 +144,7 @@ def create_app(
     # The live socket and the dashboard sit outside /api/v1: one is a transport,
     # the other a user interface, and neither is part of the data contract.
     app.include_router(live.router)
-    # Resolved once, here, rather than per request: where the built dashboard
-    # lives is a deployment setting, and a container points it at the stage
-    # that built it.
+    # static_dir resolved once here: a deployment setting, not a per-request one.
     app.include_router(dashboard.build_router(resolve_static_dir(static_dir)))
 
     return app
