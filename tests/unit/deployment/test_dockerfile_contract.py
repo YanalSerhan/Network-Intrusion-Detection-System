@@ -110,6 +110,17 @@ def test_the_dashboard_is_copied_in_and_pointed_at(text: str) -> None:
     assert "ND__DASHBOARD__STATIC_DIR=/opt/dashboard" in text
 
 
+def test_the_sample_captures_are_bundled_for_the_demo_seed(text: str) -> None:
+    """
+    The demo seed replays a bundled capture; the wheel does not ship tests/.
+
+    Without this COPY the seed task's `replay /opt/samples/...` fails on a
+    missing file, and the dashboard can never be shown with data. See
+    docs/AWS_DEPLOYMENT.md.
+    """
+    assert "/opt/samples" in text
+
+
 def test_no_secret_is_baked_into_a_layer(lines: list[str]) -> None:
     """
     An ENV holding a credential is in the image forever, for anyone who pulls it.

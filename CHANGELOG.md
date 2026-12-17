@@ -18,6 +18,12 @@ are additions alongside the system, not to it.
 
 ### Added
 
+- **A demo seed for the cloud dashboard (Milestone 26).** The image now bundles
+  the sample captures at `/opt/samples/`, and `docs/AWS_DEPLOYMENT.md` documents
+  a one-off ECS task that replays one into RDS so a fresh deployment can show
+  real detections before a live sensor exists. An `api_auth_enabled` Terraform
+  variable lets a throwaway demo run the API open so the dashboard displays that
+  data without an authenticating proxy.
 - **AWS deployment, Phase 1 (Milestone 25).** Terraform (`deploy/aws/`) for the
   API and dashboard on ECS Fargate behind an ALB, backed by RDS PostgreSQL,
   with secrets in Secrets Manager and images shipped from GitHub Actions over
@@ -52,6 +58,13 @@ are additions alongside the system, not to it.
 
 ### Fixed
 
+- **`/docs` and `/redoc` rendered blank under the strict CSP (Milestone 26).**
+  FastAPI's built-in docs load Swagger UI from a CDN and bootstrap it with an
+  inline script, both refused by `default-src 'self'`, so the pages had been
+  blank in every deployment. Swagger UI and ReDoc are now vendored into the
+  package and served from this origin with an external init script; the global
+  CSP is unchanged, and the one exception ReDoc needs is scoped to the `/redoc`
+  response. Verified rendering in a real browser with zero CSP violations.
 - **The Docker stack job read the wrong level of the health payload** and
   failed with `KeyError: 'dialect'` on a healthy stack; the assertion moved to
   `scripts/ci/assert_stack_health.py`, tested against a real payload.

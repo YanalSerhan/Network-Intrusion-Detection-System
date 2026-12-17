@@ -96,6 +96,12 @@ RUN --mount=from=wheel,source=/wheels,target=/wheels \
 COPY --from=dashboard --chown=root:root /dashboard /opt/dashboard
 ENV ND__DASHBOARD__STATIC_DIR=/opt/dashboard
 
+# Sample captures for the demo seed (docs/AWS_DEPLOYMENT.md). A one-off ECS
+# task overrides the command to `replay` one of these into the database, so a
+# freshly deployed stack can show real detections before a live sensor exists.
+# They are tiny (~140 KB) and read-only; nothing in normal operation reads them.
+COPY --chown=root:root tests/data/pcaps/ /opt/samples/
+
 # Writable paths. Everything else can be read-only, which the production
 # overlay enforces.
 RUN install -d -o defender -g defender /var/lib/network-defender /var/log/network-defender

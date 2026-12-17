@@ -69,6 +69,12 @@ variable "db_username" {
   default     = "defender"
 }
 
+variable "api_auth_enabled" {
+  description = "Inject the API key so the API requires X-API-Key. Set false for a self-contained demo where the dashboard must show data without an authenticating proxy; the API is then open, so only do this for a throwaway stack with no real data."
+  type        = bool
+  default     = true
+}
+
 variable "db_backup_retention_period" {
   description = "Days of automated RDS backups. The AWS Free plan requires 0; raise it (e.g. 7) on a paid plan for real data."
   type        = number

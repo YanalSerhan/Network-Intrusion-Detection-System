@@ -514,5 +514,5 @@ under the strict CSP, and a fresh cloud stack had nothing to show. See
 
 - [x] Self-host Swagger UI and ReDoc so `/docs` and `/redoc` render under the strict CSP, with no CDN and no inline script (`api/docs_ui.py`, `api/docs_assets/`); verified in a real browser
 - [x] Scope the one CSP exception ReDoc needs to the `/redoc` response, leaving the application's own policy untouched
-- [ ] Bundle the sample captures in the image and document a one-off ECS task that replays one into RDS to populate the dashboard (`docs/AWS_DEPLOYMENT.md`)
-- [ ] Add an `api_auth_enabled` switch so a self-contained demo can show the dashboard with data
+- [x] Bundle the sample captures in the image and document a one-off ECS task that replays one into RDS to populate the dashboard (`docs/AWS_DEPLOYMENT.md`)
+- [x] Add an `api_auth_enabled` switch so a self-contained demo can show the dashboard with data

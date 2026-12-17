@@ -87,6 +87,44 @@ Then deploy the first image: run the **deploy** workflow (Actions tab → deploy
 Until that first run the service has no image to pull and no healthy task —
 that is expected. When it finishes, `alb_url` serves the dashboard.
 
+## Seeing the dashboard with real data
+
+A fresh stack has an empty database and no sensor, so the dashboard loads but
+shows nothing. To populate it with real detections, run a **one-off task that
+replays a bundled capture into the database** — the image ships the sample
+captures at `/opt/samples/` for exactly this. It reuses the API task
+definition, overriding only the command:
+
+```powershell
+# overrides.json — avoids shell-quoting the JSON
+'{ "containerOverrides": [ { "name": "api", "command": ["replay","/opt/samples/tcp_port_scan.pcap"] } ] }' | Out-File -Encoding ascii overrides.json
+
+aws ecs run-task `
+  --cluster network-defender `
+  --task-definition network-defender `
+  --launch-type FARGATE `
+  --overrides file://overrides.json `
+  --network-configuration "awsvpcConfiguration={subnets=[$(terraform output -raw service_subnets_csv)],securityGroups=[$(terraform output -raw service_security_group)],assignPublicIp=ENABLED}"
+```
+
+The task starts, replays the capture (writing alerts to RDS), and exits.
+Re-run it with a different file from `/opt/samples/` for more variety.
+
+**One caveat about viewing it.** The dashboard authenticates with an API key
+read from a `<meta>` tag that an authenticating proxy is expected to inject;
+this phase has no such proxy, so with auth on (the default) the dashboard shows
+"a valid X-API-Key header is required" even once data exists. Two honest ways
+to see the seeded detections:
+
+- **Keep auth on, view through Swagger.** Open `/docs`, click **Authorize**,
+  paste the key (`aws secretsmanager get-secret-value --secret-id
+  network-defender/api-key --query SecretString --output text`), and call
+  `GET /api/v1/alerts`. The data is there, auth intact.
+- **Deploy the demo open.** Set `api_auth_enabled = false` in
+  `terraform.tfvars`, `apply`, re-deploy, and seed: the API runs without a key
+  and the dashboard lights up fully. Only for a throwaway demo stack — the API
+  is then public — never for one holding real data.
+
 ## How the OIDC trust works
 
 The deploy role trusts GitHub's OIDC provider, but only for this repository:

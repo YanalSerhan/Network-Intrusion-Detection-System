@@ -27,3 +27,18 @@ output "db_endpoint" {
   description = "RDS endpoint (private; reachable only from the service)."
   value       = aws_db_instance.main.address
 }
+
+output "service_subnets" {
+  description = "Subnet IDs for a one-off task (e.g. the demo seed); see docs/AWS_DEPLOYMENT.md."
+  value       = aws_subnet.public[*].id
+}
+
+output "service_subnets_csv" {
+  description = "The same subnet IDs comma-joined, for the run-task network-configuration shorthand."
+  value       = join(",", aws_subnet.public[*].id)
+}
+
+output "service_security_group" {
+  description = "Security group a one-off task must use to reach the database."
+  value       = aws_security_group.service.id
+}

@@ -46,10 +46,17 @@ resource "aws_ecs_task_definition" "app" {
         { name = "DATABASE_NAME", value = var.db_name },
         { name = "DATABASE_USER", value = var.db_username },
       ]
-      secrets = [
-        { name = "DATABASE_PASSWORD", valueFrom = aws_secretsmanager_secret.db_password.arn },
-        { name = "API_KEY", valueFrom = aws_secretsmanager_secret.api_key.arn },
-      ]
+      # The API key is injected only when auth is on. With it unset the API
+      # runs open -- which is how the dashboard shows data in a self-contained
+      # demo, since the dashboard's key mechanism expects an injecting proxy
+      # this phase does not include. See var.api_auth_enabled and
+      # docs/AWS_DEPLOYMENT.md.
+      secrets = concat(
+        [{ name = "DATABASE_PASSWORD", valueFrom = aws_secretsmanager_secret.db_password.arn }],
+        var.api_auth_enabled
+        ? [{ name = "API_KEY", valueFrom = aws_secretsmanager_secret.api_key.arn }]
+        : [],
+      )
       logConfiguration = {
         logDriver = "awslogs"
         options = {
