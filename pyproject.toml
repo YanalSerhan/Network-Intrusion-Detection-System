@@ -238,7 +238,12 @@ build-backend = "hatchling.build"
 packages = ["src/network_defender"]
 # PEP 561 marker: without it, consumers (and mypy runs that do not name src/
 # explicitly) silently fall back to treating this package as untyped.
-artifacts = ["src/network_defender/py.typed"]
+artifacts = [
+    "src/network_defender/py.typed",
+    # Vendored Swagger UI / ReDoc assets: tracked, but listed explicitly so the
+    # wheel ships them even though api/static/ next door is gitignored.
+    "src/network_defender/api/docs_assets/*",
+]
 
 # The package reads config/, rules/ and migrations/ at startup, and a wheel
 # that ships only the Python cannot find them: `pip install network-defender`

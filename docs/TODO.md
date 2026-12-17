@@ -503,3 +503,16 @@ built. See `docs/AWS_DEPLOYMENT.md`.
 - [x] Terraform for the API/dashboard stack — ECS Fargate, ALB, RDS PostgreSQL, Secrets Manager, ECR (`deploy/aws/`)
 - [x] GitHub Actions deploy via OIDC with no stored AWS keys, guarded by a test (`.github/workflows/deploy.yml`)
 - [x] Document the architecture, cost, OIDC trust, and the Phase 2/3 path (`docs/AWS_DEPLOYMENT.md`)
+
+---
+
+## Milestone 26 — Deployment Polish (self-hosted docs, demo seed)
+
+Before Phase 2. Two things a live deployment surfaced: the API docs were blank
+under the strict CSP, and a fresh cloud stack had nothing to show. See
+`docs/AWS_DEPLOYMENT.md`.
+
+- [x] Self-host Swagger UI and ReDoc so `/docs` and `/redoc` render under the strict CSP, with no CDN and no inline script (`api/docs_ui.py`, `api/docs_assets/`); verified in a real browser
+- [x] Scope the one CSP exception ReDoc needs to the `/redoc` response, leaving the application's own policy untouched
+- [ ] Bundle the sample captures in the image and document a one-off ECS task that replays one into RDS to populate the dashboard (`docs/AWS_DEPLOYMENT.md`)
+- [ ] Add an `api_auth_enabled` switch so a self-contained demo can show the dashboard with data

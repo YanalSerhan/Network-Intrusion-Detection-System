@@ -24,6 +24,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from network_defender.api.docs_ui import mount_self_hosted_docs
 from network_defender.api.errors import register_error_handlers
 from network_defender.api.live.broadcaster import LiveBroadcaster
 from network_defender.api.middleware import CorrelationMiddleware
@@ -116,23 +117,24 @@ def create_app(
         version=PROJECT_VERSION,
         openapi_tags=TAGS_METADATA,
         lifespan=None if sdk is not None else lifespan,
-        docs_url="/docs",
-        redoc_url="/redoc",
+        # Built-in docs disabled; replaced by self-hosted, CSP-safe versions
+        # below (docs_ui). openapi_url stays: both replacements fetch it.
+        docs_url=None,
+        redoc_url=None,
         openapi_url="/openapi.json",
     )
 
     if sdk is not None:
         app.state.sdk = sdk
-        # Tests and embedders that supply an SDK own the lifecycle, so the
-        # broadcaster is attached but left un-started; poll_once() can be
-        # driven directly instead of waiting on a timer.
+        # An SDK supplied here means the caller owns the lifecycle: the
+        # broadcaster is attached but left un-started (drive poll_once directly).
         app.state.broadcaster = LiveBroadcaster(sdk)
 
-    # Added before the routers so every request, including failures handled by
-    # the error handlers, runs inside a correlation scope.
+    # Before the routers, so even error-handler responses run in a correlation scope.
     app.add_middleware(CorrelationMiddleware)
     app.add_middleware(SecurityHeadersMiddleware)
     register_error_handlers(app)
+    mount_self_hosted_docs(app)  # self-hosted /docs and /redoc
 
     for router in (alerts, packets, statistics, rules, health, config):
         app.include_router(router.router, prefix=API_PREFIX)

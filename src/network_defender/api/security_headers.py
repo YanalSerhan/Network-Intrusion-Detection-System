@@ -51,6 +51,19 @@ CONTENT_SECURITY_POLICY = (
     "form-action 'self'"
 )
 
+#: A slightly wider policy, applied to the /redoc response only (see docs_ui).
+#: ReDoc builds its search index in a blob-URL web worker and draws its badge
+#: from cdn.redoc.ly; both are refused by the policy above. Granting them here,
+#: scoped to that one documentation page, lets ReDoc render cleanly while the
+#: application's own CSP -- the one protecting the dashboard and the API --
+#: stays `default-src 'self'` with no worker and no third party.
+REDOC_CONTENT_SECURITY_POLICY = (
+    CONTENT_SECURITY_POLICY.replace(
+        "img-src 'self' data:", "img-src 'self' data: https://cdn.redoc.ly"
+    )
+    + "; worker-src 'self' blob:"
+)
+
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     """Adds the headers above to every response."""

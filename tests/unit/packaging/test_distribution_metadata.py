@@ -30,6 +30,28 @@ def test_the_wheel_bundles_everything_the_package_reads_at_startup() -> None:
         assert destination.startswith("network_defender/_bundled/")
 
 
+def test_the_wheel_ships_the_vendored_docs_assets() -> None:
+    """
+    The wheel must ship the vendored Swagger/ReDoc assets.
+
+    They sit next to the gitignored static/ build output, so they would be
+    dropped from the wheel unless declared. They are listed in `artifacts`;
+    without them /docs is a blank page in a browser.
+    """
+    artifacts = PYPROJECT["tool"]["hatch"]["build"]["targets"]["wheel"]["artifacts"]
+    assert "src/network_defender/api/docs_assets/*" in artifacts
+
+    assets_dir = PROJECT_ROOT / "src" / "network_defender" / "api" / "docs_assets"
+    for required in (
+        "swagger-ui.css",
+        "swagger-ui-bundle.js",
+        "swagger-init.js",
+        "redoc.standalone.js",
+    ):
+        asset = assets_dir / required
+        assert asset.is_file() and asset.stat().st_size > 0, f"{required} missing or empty"
+
+
 def test_the_sdist_ships_the_source_and_not_the_research_output() -> None:
     included = PYPROJECT["tool"]["hatch"]["build"]["targets"]["sdist"]["include"]
     assert "/src" in included
