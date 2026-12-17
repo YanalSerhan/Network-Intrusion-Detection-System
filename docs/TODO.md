@@ -585,3 +585,43 @@ AWS best practice and validated on `terraform apply` against a real account
 - [x] Let the sensor reach RDS, and publish a `:latest` image tag the sensor tracks (`deploy/aws/network.tf`, `.github/workflows/deploy.yml`, guarded by a test)
 - [x] Document the run, a scan-to-detection demo walkthrough, and a troubleshooting section for the fragile parts — VNI match, MTU, the capability model, interface naming (`docs/AWS_DEPLOYMENT.md`)
 - [ ] Validate end to end on a real account: apply, scan the workload, confirm the alert reaches the dashboard — the one step this environment cannot do
+
+---
+
+## Milestone 29 — Evidence, Resilience, Architecture & Demo
+
+The system is built, validated and deployed; this milestone makes the evidence
+legible to someone judging it from the outside — concrete numbers, demonstrated
+failure behaviour, one clear picture, and a short video of it running. Parts
+already exist (the sensitivity sweep's precision/recall/false-positive rate, the
+performance suite's latency and throughput budgets, the threat-intel circuit
+breaker, the C4 diagrams); the work here is to measure what is missing,
+consolidate, and present it well.
+
+**1. Measurable detection results — a published results table**
+
+- [ ] Consolidate per-detector precision, recall and false-positive rate from the sensitivity sweep into one headline results table (the raw CSV is in `research/`; this is the digest a reader actually sees)
+- [ ] Publish the per-packet detection latency (p95/p99) the performance suite already measures as reported figures, not only as test floors
+- [ ] Publish sustained throughput (packets/sec) through capture → parse → detect from the throughput suite
+- [ ] Measure and report CPU and memory consumption under a representative load (not currently captured — add a lightweight benchmark)
+- [ ] Gather it into a single results section in the docs, stating the corpus and method so the numbers are honest and reproducible
+
+**2. Demonstrate resilience — behaviour under failure**
+
+- [ ] PostgreSQL unavailable: readiness returns 503 while liveness stays up, and the process recovers when the database returns — demonstrate, with a test
+- [ ] Threat-intel provider times out: the gatekeeper's circuit breaker opens, enrichment is skipped, and detection continues (the breaker exists — show it under an induced timeout)
+- [ ] Sensor restart: capture resumes cleanly and no duplicate alerts are raised for in-flight windows
+- [ ] Traffic spike: the capture rate limiter sheds load within its budget rather than exhausting memory
+- [ ] WebSocket client disconnects: the live feed reconnects with backoff and the server reclaims the connection
+- [ ] Malformed packets: the parser records a failure and continues (it already counts failures) — demonstrate under fuzzed input that the pipeline never goes down
+- [ ] Write a short resilience document: each failure mode, the expected behaviour, and how it is verified
+
+**3. One clear architecture diagram**
+
+- [ ] Draw a single diagram of the whole deployed system: AWS VPC, Traffic Mirroring, the EC2 sensor and VXLAN decapsulation, the detection pipeline, FastAPI, RDS PostgreSQL, the React dashboard, and the GitHub-Actions deployment path
+- [ ] Keep it rendered and checked (the existing C4 diagrams build with mermaid-cli) and link it from the README as the first picture to open
+
+**4. A short demonstration video**
+
+- [ ] Record a 2–3 minute walkthrough: the system running in AWS, mirrored traffic reaching the sensor, a detection firing, the alert appearing in the dashboard, and the same alert retrieved historically through the REST API
+- [ ] Link it near the top of the README so a reviewer can watch it work in under three minutes
