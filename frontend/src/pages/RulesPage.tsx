@@ -90,7 +90,7 @@ export function RulesPage() {
                     Threshold
                   </th>
                   <th scope="col">Groups by</th>
-                  <th scope="col">Enabled</th>
+                  <th scope="col">Active</th>
                 </tr>
               </thead>
               <tbody>
@@ -111,7 +111,7 @@ export function RulesPage() {
                     </td>
                     <td className={styles.numeric} data-label="Threshold">{rule.threshold}</td>
                     <td className={styles.mono} data-label="Groups by">{rule.group_by}</td>
-                    <td data-label="Enabled">
+                    <td data-label="Active">
                       <label className={styles.toggle}>
                         <input
                           type="checkbox"
