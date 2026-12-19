@@ -9,7 +9,7 @@ design in [ADR 8](PLAN.md#adr-8-websocket-live-feed-polled-server-side).
 
 | Route | Purpose |
 |---|---|
-| `/dashboard` | Overview — live counters, throughput chart, top talkers, protocol mix, recent alerts. |
+| `/dashboard` | Overview — what needs attention, the severity mix, throughput, top talkers, protocol mix. |
 | `/dashboard/alerts` | Searchable, filterable alert log with server-side pagination. |
 | `/dashboard/alerts/:id` | Alert detail — detection facts, MITRE mapping, triage, threat intel, packet evidence. |
 | `/dashboard/rules` | Loaded rules, with runtime enable/disable and reload. |
@@ -33,11 +33,25 @@ because a stale screenshot still looks plausible.
 
 ![Dashboard overview](images/dashboard-overview.png)
 
-Four stat tiles across the top — total, critical, high, packets retained —
-then two columns. The left holds throughput and the most recent detections;
-the right holds top sources, top destinations and the protocol mix, each a
-bar list rather than a pie, because the question is "which is biggest" and a
-length answers that better than an angle.
+The page leads with **Needs attention**: the critical and high alerts from
+the live feed, ranked by severity and only then by recency. Ranking by arrival
+time instead would bury a lone critical alert under more recent high ones,
+which is the one thing this section exists to prevent. It shows the six most
+severe and says so — *"6 most severe of 10"* — rather than silently truncating.
+
+**Alerts by severity** follows, and reconciles: every level is listed, zeros
+included, and the five counts add up to the retained total quoted above them.
+A count that does not add up is worse than no count, because it is still
+believed.
+
+Below that, throughput, then top sources, top destinations and the protocol
+mix, each a bar list rather than a pie, because the question is "which is
+biggest" and a length answers that better than an angle.
+
+Colour carries one meaning only: severity. Bars, links, the chart and the
+navigation are all neutral, so the only saturated things on the page are the
+severity badges and threat verdicts. Critical and high are filled; medium,
+low and info are quiet outlines, so rank is visible before the label is read.
 
 The badge at top right is the live connection, and it is deliberately
 prominent: a dashboard whose socket has quietly dropped shows numbers that
@@ -62,10 +76,13 @@ alone.
 
 ![Alert detail](images/dashboard-alert-detail-dark.png)
 
-The screen an analyst spends their time on, in dark mode. Detection facts on
-the left, MITRE tactic and technique linked out to ATT&CK on the right, triage
-below that, then threat intelligence and the raw evidence the detector based
-its decision on — `{"unique_internal_destinations": 25}` here.
+The screen an analyst spends their time on, in dark mode. Triage comes first,
+directly under the heading: the status control and **Enrich now** are the two
+things someone opens this page to do, so they are not below the fold. Then the
+detection as a `source → destination` flow with its supporting facts, MITRE
+tactic and technique linked out to ATT&CK, threat intelligence, and the raw
+evidence the detector based its decision on — `{"unique_internal_destinations":
+25}` here.
 
 Two things are worth pointing at. The threat-intelligence panel explains its
 own empty state — *"Internal-only traffic is never sent to third parties"* —
@@ -80,6 +97,10 @@ the detector's own numbers rather than as prose, so the alert is arguable.
 The loaded signature rules, with runtime enable/disable and a reload button
 that re-reads `rules/` from disk without restarting the sensor.
 
+The header reconciles — *"3 of 4 rules active"* — and a disabled rule stays in
+place, dimmed and de-weighted, rather than disappearing. A toggle whose effect
+you cannot see is a toggle you press twice.
+
 ### Dark mode
 
 ![Overview in dark mode](images/dashboard-overview-dark.png)
@@ -87,6 +108,15 @@ that re-reads `rules/` from disk without restarting the sensor.
 Both modes are first-class, not an inverted filter. Every colour is a CSS
 custom property switched by `data-theme` on `<html>`, and the severity palette
 is chosen separately per mode so the contrast holds against each surface.
+
+### On a phone
+
+The two tables reflow below 700px: each alert and each rule becomes one block
+with its labels beside the values, instead of a seven-column grid scrolled
+sideways. Horizontal scrolling moves the row's identity — the detector or rule
+name — off the left edge, leaving the remaining columns attached to nothing.
+The labels are drawn from CSS `attr()`, so the markup stays a real table and
+the accessible name of every cell is unchanged.
 
 ## Flows
 
@@ -158,6 +188,23 @@ Colours are CSS custom properties switched by `data-theme` on `<html>`, so
 components reference semantic names (`--surface`, `--text`, `--sev-critical`)
 and the theme decides the value.
 
+## Typography
+
+The interface is set in **Public Sans**, a variable face (weights 100–900)
+bundled as a single self-hosted `@font-face` in
+[`frontend/src/styles/font.css`](../frontend/src/styles/font.css). It is
+embedded rather than fetched from a CDN so the dashboard renders identically
+on an air-gapped sensor network with no outbound HTTP, which is where this
+tool is most likely to run.
+
+It is licensed under the SIL Open Font License; the licence travels with it in
+[`frontend/src/styles/OFL.txt`](../frontend/src/styles/OFL.txt) and must stay
+there in any redistribution.
+
+Numbers use `font-variant-numeric: tabular-nums` in tables and definition
+lists, so columns of counts and confidences align on the digit rather than
+jittering as values change.
+
 ## Accessibility review
 
 Checked against WCAG 2.1 AA.
@@ -165,7 +212,7 @@ Checked against WCAG 2.1 AA.
 | Area | What was done |
 |---|---|
 | **Colour independence** (1.4.1) | Severity always renders its word — "Critical", not a red dot. Roughly 1 in 12 men has a colour vision deficiency, and red-versus-orange is exactly the distinction that fails. Ranked bars always print their count. The active nav item is marked by weight and an underline, not colour. |
-| **Contrast** (1.4.3) | Severity palettes were chosen separately per theme; the light theme uses darker variants because the mid-tones that read well on `#0d1117` fail against white. |
+| **Contrast** (1.4.3) | Severity palettes were chosen separately per theme; the light theme uses darker variants because the mid-tones that read well on the dark surface fail against white. |
 | **Keyboard access** (2.1.1) | Every control is a native `button`, `a`, `input` or `select` — no click handlers on `div`s. Table rows link rather than intercepting clicks, so middle-click and open-in-new-tab work. |
 | **Focus visibility** (2.4.7) | A `:focus-visible` outline is defined globally; browser defaults are frequently suppressed by resets, and a keyboard user cannot navigate what they cannot see. |
 | **Skip link** (2.4.1) | First focusable element, visible on focus. Without it, reaching content means tabbing through the whole nav on every page. |
@@ -173,7 +220,8 @@ Checked against WCAG 2.1 AA.
 | **Tables** (1.3.1) | Real `<table>` with `<th scope="col">` and a `<caption>`, so each cell is announced with its column name. |
 | **Live regions** (4.1.3) | The connection badge is `role="status"` with `aria-live="polite"` — announced, but not interrupting mid-sentence. Errors use `role="alert"`; a loading message uses `role="status"`, since a spinner that resolves itself should not interrupt. |
 | **Motion** (2.3.3) | `prefers-reduced-motion` disables transitions, for users where animation triggers vestibular symptoms. |
-| **Zoom / reflow** (1.4.10) | Layout is fluid with `minmax(0, …)` grid columns; tables scroll horizontally rather than truncating data an analyst needs. |
+| **Zoom / reflow** (1.4.10) | Layout is fluid with `minmax(0, …)` grid columns, and every auto-fit track floor is `min(Xrem, 100%)` so a large browser default font cannot make a column wider than the viewport. Below 700px the alert and rule tables reflow to one block per row rather than scrolling sideways. |
+| **Target size** (2.5.8) | Disclosure triangles and checkboxes are padded to at least 24px; the default line box for a `<summary>` is smaller than the minimum. |
 | **Non-JS** | A `<noscript>` message points at the REST API, which needs no JavaScript. |
 
 **Known gaps.** Contrast ratios were computed from the palette, not verified

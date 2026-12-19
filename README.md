@@ -23,6 +23,18 @@ real captured traffic — see [Before you rely on it](#before-you-rely-on-it).
 
 ![The dashboard overview](docs/images/dashboard-overview.png)
 
+The overview leads with what needs attention — critical and high alerts ranked
+by severity, not arrival time — and the severity breakdown below it reconciles
+against the retained total. The alert detail screen puts triage first, because
+setting a status and enriching the source address are what an analyst opens it
+to do:
+
+![An alert in detail](docs/images/dashboard-alert-detail-dark.png)
+
+Both themes are first-class, and [docs/UI.md](docs/UI.md) walks through every
+screen. Screenshots are generated from a real instance seeded by replaying the
+sample captures, so they cannot quietly drift from the code.
+
 ## What it does
 
 - **Passive capture** with Scapy — BPF filters, protocol allow/deny lists,
