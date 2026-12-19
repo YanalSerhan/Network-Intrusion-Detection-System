@@ -41,7 +41,7 @@
 }
 
 .table td {
-  padding: 0.4rem var(--s-3);
+  padding: var(--s-2) var(--s-3);
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
   vertical-align: middle;
@@ -123,7 +123,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: var(--s-3);
-    padding: 0.2rem 0;
+    padding: var(--s-1) 0;
     border-bottom: none;
     white-space: normal;
     text-align: left;

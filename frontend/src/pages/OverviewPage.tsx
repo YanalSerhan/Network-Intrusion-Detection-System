@@ -35,6 +35,12 @@ const ACTIONABLE = new Set(["critical", "high"]);
  *  this section exists to prevent. Rank by consequence, then by recency. */
 const RANK: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
 
+/** "1 alert" / "2 alerts". Writing "alert(s)" saves the author a line and
+ *  spends it on every reader instead. */
+function countAlerts(n: number): string {
+  return `${n.toLocaleString()} ${n === 1 ? "alert" : "alerts"}`;
+}
+
 const CONNECTION_NOTE = {
   open: "Live",
   connecting: "Connecting",
@@ -119,7 +125,7 @@ export function OverviewPage() {
             caption={
               urgent.length > TOP_N
                 ? `${TOP_N} most severe of ${urgent.length} at critical or high severity — see Alerts for the rest`
-                : `${urgent.length} alert(s) at critical or high severity, most severe first`
+                : `${countAlerts(urgent.length)} at critical or high severity, most severe first`
             }
           />
         )}
@@ -150,7 +156,7 @@ export function OverviewPage() {
 
         {unaccounted > 0 && (
           <p className={styles.blockNote}>
-            {unaccounted.toLocaleString()} alert(s) carry a severity outside the five levels above.
+            {countAlerts(unaccounted)} carry a severity outside the five levels above.
           </p>
         )}
       </section>

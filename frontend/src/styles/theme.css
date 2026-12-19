@@ -33,6 +33,8 @@
 
   /* Spacing scale. A small fixed set beats ad-hoc rem values: vertical rhythm
      stays consistent when panels are rearranged. */
+  /* 2px, for nudges inside small controls only — the one sub-grid step. */
+  --s-0: 0.125rem;
   --s-1: 0.25rem;
   --s-2: 0.5rem;
   --s-3: 0.75rem;
@@ -41,6 +43,16 @@
   --s-6: 2rem;
   --s-7: 3rem;
   --gap: var(--s-4);
+
+  /* Type scale. Six sizes, no more. The screens had drifted to ten, four of
+     them one-offs sitting half a pixel from a neighbour (0.76, 0.78, 0.95,
+     1.0625rem) — differences nobody can see but every future value copies. */
+  --t-xs: 0.75rem;
+  --t-sm: 0.8125rem;
+  --t-base: 0.875rem;
+  --t-md: 0.9375rem;
+  --t-lg: 1rem;
+  --t-xl: 1.5rem;
 
   --font: "Public Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
@@ -132,7 +144,7 @@ h1,
 h2,
 h3 {
   margin: 0;
-  font-weight: 630;
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: normal;
 }

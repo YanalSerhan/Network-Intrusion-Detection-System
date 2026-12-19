@@ -20,7 +20,7 @@
 }
 
 .retry {
-  padding: 0.3rem 0.7rem;
+  padding: var(--s-1) var(--s-3);
   background: var(--surface-raised);
   color: var(--text);
   border: 1px solid var(--border-strong);

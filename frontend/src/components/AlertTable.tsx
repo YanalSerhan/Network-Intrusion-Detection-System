@@ -20,6 +20,15 @@ import type { AlertSummary } from "../api/types";
 import { SeverityBadge } from "./SeverityBadge";
 import styles from "./AlertTable.module.css";
 
+/**
+ * One clock for the whole product: 24-hour, no meridiem.
+ *
+ * The log previously read "Dec 19, 06:07:09 AM" while the detail page showed
+ * "12/19/2026, 6:06:25 AM" — three formats for one kind of value. AM/PM also
+ * costs three characters per row to distinguish times a security log already
+ * disambiguates, and every other timestamp in this system (the API, the JSON
+ * evidence, the captures) is 24-hour.
+ */
 function formatTime(iso: string): string {
   return new Date(iso).toLocaleString([], {
     month: "short",
@@ -27,6 +36,7 @@ function formatTime(iso: string): string {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
+    hour12: false,
   });
 }
 
@@ -70,7 +80,9 @@ export function AlertTable({
               </td>
               <td className={styles.mono} data-label="Source">{alert.src_ip ?? "—"}</td>
               <td className={styles.mono} data-label="Destination">{alert.dst_ip ?? "—"}</td>
-              <td className={styles.numeric} data-label="Confidence">{alert.confidence.toFixed(2)}</td>
+              <td className={styles.numeric} data-label="Confidence">
+                {Math.round(alert.confidence * 100)}%
+              </td>
               <td className={styles.numeric} data-label="Count">{alert.occurrences}</td>
             </tr>
           ))}

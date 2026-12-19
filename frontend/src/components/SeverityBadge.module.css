@@ -5,10 +5,14 @@
  * are High or Medium that reads as confetti: five equally loud colours, so the
  * ranking they encode is lost exactly where it matters most.
  *
- * Now weight follows rank. Critical and High are filled and carry the page's
- * strongest colour. Medium, Low and Info are quiet — a tinted outline with the
- * severity word in its own hue. Scanning a long list, the eye lands on the two
- * levels that need a decision, and the rest stay readable without shouting.
+ * Now weight follows rank, and only Critical is filled. Filling High too was
+ * tried first and failed against a real corpus: nine of fourteen rows were
+ * High, so a wall of orange returned and the single Critical stopped leading.
+ * One filled level means the rarest, most consequential alert is the only
+ * solid block of colour on the screen.
+ *
+ * High keeps the strongest outline, so the four context levels still rank
+ * among themselves by hue and border weight rather than collapsing together.
  *
  * Colour never carries the meaning alone: the component always renders the
  * severity word, at every level (WCAG 1.4.1).
@@ -17,10 +21,10 @@
 .badge {
   display: inline-block;
   min-width: 4.5rem;
-  padding: 0.08rem 0.5rem;
+  padding: var(--s-0) var(--s-2);
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  font-size: 0.78rem;
+  font-size: var(--t-sm);
   font-weight: 600;
   line-height: 1.5;
   letter-spacing: normal;
@@ -28,28 +32,26 @@
   white-space: nowrap;
 }
 
-/* Acts-now levels: filled. */
-.critical,
-.high {
-  color: var(--sev-text);
-}
-
+/* Acts-now: the only filled level on any screen. */
 .critical {
+  color: var(--sev-text);
   background: var(--sev-critical);
   border-color: var(--sev-critical);
 }
 
-.high {
-  background: var(--sev-high);
-  border-color: var(--sev-high);
-}
-
-/* Context levels: quiet. The hue still identifies the level, but it sits at
-   text weight rather than as a filled block. */
+/* Everything below Critical is an outline. The hue identifies the level and
+   the border weight ranks it, but none of them is a solid block. */
+.high,
 .medium,
 .low,
 .info {
   background: transparent;
+}
+
+/* High is the loudest outline: full-strength border, text in its own hue. */
+.high {
+  color: var(--sev-high);
+  border-color: var(--sev-high);
 }
 
 .medium {

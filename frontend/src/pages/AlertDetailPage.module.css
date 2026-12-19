@@ -96,7 +96,7 @@
 }
 
 .sectionHeading {
-  font-size: 1.0625rem;
+  font-size: var(--t-lg);
   margin-bottom: var(--s-3);
 }
 
@@ -128,7 +128,7 @@
   color: var(--text-muted);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  padding: 0 0.4rem;
+  padding: 0 var(--s-1);
   text-transform: uppercase;
 }
 
@@ -146,7 +146,7 @@
 .definitions dt {
   font-size: 0.8125rem;
   color: var(--text-muted);
-  margin-bottom: 0.1rem;
+  margin-bottom: var(--s-0);
 }
 
 .definitions dd {
@@ -178,7 +178,7 @@
 .mitre li {
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
+  gap: var(--s-0);
 }
 
 /* ── Evidence ────────────────────────────────────────────────────────────── */

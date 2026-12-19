@@ -59,8 +59,8 @@
 }
 
 .sectionHeading {
-  font-size: 1.0625rem;
-  font-weight: 630;
+  font-size: var(--t-lg);
+  font-weight: 600;
   letter-spacing: normal;
 }
 
