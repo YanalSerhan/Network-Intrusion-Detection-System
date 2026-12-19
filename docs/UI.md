@@ -50,8 +50,14 @@ biggest" and a length answers that better than an angle.
 
 Colour carries one meaning only: severity. Bars, links, the chart and the
 navigation are all neutral, so the only saturated things on the page are the
-severity badges and threat verdicts. Critical and high are filled; medium,
-low and info are quiet outlines, so rank is visible before the label is read.
+severity badges and threat verdicts. **Only critical is filled** — every other
+level is an outline, ranked by hue and border weight.
+
+Filling high as well was tried and dropped: in a real corpus nine of fourteen
+alerts are high, so the wall of colour came back and the single critical
+stopped leading. One filled level means the rarest and most consequential
+alert is the only solid block on the screen. Every level clears 4.5:1 against
+all three surfaces in both themes, and the severity word is always rendered.
 
 The badge at top right is the live connection, and it is deliberately
 prominent: a dashboard whose socket has quietly dropped shows numbers that
@@ -191,11 +197,22 @@ and the theme decides the value.
 ## Typography
 
 The interface is set in **Public Sans**, a variable face (weights 100–900)
-bundled as a single self-hosted `@font-face` in
+self-hosted as `frontend/src/styles/public-sans.woff2` and declared in
 [`frontend/src/styles/font.css`](../frontend/src/styles/font.css). It is
-embedded rather than fetched from a CDN so the dashboard renders identically
-on an air-gapped sensor network with no outbound HTTP, which is where this
-tool is most likely to run.
+served from the application rather than a CDN so the dashboard renders
+identically on an air-gapped sensor network with no outbound HTTP, which is
+where this tool is most likely to run.
+
+It is a **file, not a base64 data URI**, and that distinction is load-bearing.
+Embedded as a data URI the face never loaded at all: the API sets no
+`font-src`, so fonts fall back to `default-src 'self'`, which does not permit
+`data:`. The browser reported the face as an error and silently substituted
+Segoe UI — a failure no screenshot reveals, because a fallback font still
+renders a plausible page. As a same-origin file the existing policy allows it
+unchanged, and the render-blocking stylesheet is 34 kB smaller.
+
+Sizes come from six tokens (`--t-xs` to `--t-xl`); the screens had drifted to
+ten, four of them a fraction of a pixel apart.
 
 It is licensed under the SIL Open Font License; the licence travels with it in
 [`frontend/src/styles/OFL.txt`](../frontend/src/styles/OFL.txt) and must stay
@@ -203,7 +220,9 @@ there in any redistribution.
 
 Numbers use `font-variant-numeric: tabular-nums` in tables and definition
 lists, so columns of counts and confidences align on the digit rather than
-jittering as values change.
+jittering as values change. Confidence is a percentage everywhere — it read
+`0.79` in the log and `91%` on the detail page — and timestamps are 24-hour
+throughout, matching the API, the evidence JSON and the captures.
 
 ## Accessibility review
 
