@@ -12,14 +12,14 @@
 }
 
 .heading {
-  font-size: 1.5rem;
+  font-size: var(--t-xl);
   margin-bottom: var(--s-2);
 }
 
 .scope {
   margin: 0;
   color: var(--text-muted);
-  font-size: 0.9375rem;
+  font-size: var(--t-md);
 }
 
 .tnum {
@@ -67,14 +67,14 @@
 .attentionCount {
   margin: 0;
   color: var(--text-muted);
-  font-size: 0.9375rem;
+  font-size: var(--t-md);
 }
 
 .clear {
   margin: 0;
   padding: var(--s-3) 0;
   color: var(--text-muted);
-  font-size: 0.9375rem;
+  font-size: var(--t-md);
 }
 
 /* ── Secondary blocks ────────────────────────────────────────────────────── */
@@ -86,7 +86,7 @@
 .blockNote {
   margin: var(--s-2) 0 var(--s-4);
   color: var(--text-muted);
-  font-size: 0.875rem;
+  font-size: var(--t-base);
   max-width: 68ch;
 }
 
@@ -110,7 +110,7 @@
 }
 
 .mixLabel {
-  font-size: 0.875rem;
+  font-size: var(--t-base);
   color: var(--text-muted);
   text-transform: capitalize;
 }
@@ -140,7 +140,7 @@
 /* The count is text, never only a bar length. */
 .mixValue {
   text-align: right;
-  font-size: 0.875rem;
+  font-size: var(--t-base);
 }
 
 /* ── Context columns ─────────────────────────────────────────────────────── */

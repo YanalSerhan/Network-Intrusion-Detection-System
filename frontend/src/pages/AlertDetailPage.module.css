@@ -6,7 +6,7 @@
  */
 
 .breadcrumb {
-  font-size: 0.875rem;
+  font-size: var(--t-base);
   color: var(--text-muted);
   margin-bottom: var(--s-3);
   /* The trailing crumb is the detector name: one long unbreakable word that
@@ -34,7 +34,7 @@
 }
 
 .heading {
-  font-size: 1.5rem;
+  font-size: var(--t-xl);
   /* Detector names are long single words (SshBruteForceDetector). Without a
      break opportunity the heading cannot reflow and pushes a narrow viewport
      sideways at a large browser default font. */
@@ -45,7 +45,7 @@
 .description {
   margin: var(--s-2) 0 0;
   color: var(--text-muted);
-  font-size: 1rem;
+  font-size: var(--t-lg);
   max-width: 70ch;
 }
 
@@ -77,14 +77,14 @@
 }
 
 .fieldLabel {
-  font-size: 0.8125rem;
+  font-size: var(--t-sm);
   color: var(--text-muted);
 }
 
 /* An action that leaves the network needs its consequence stated next to it,
    not in a tooltip. */
 .hint {
-  font-size: 0.8125rem;
+  font-size: var(--t-sm);
   color: var(--text-muted);
   max-width: 34ch;
 }
@@ -107,7 +107,7 @@
   gap: var(--s-2) var(--s-3);
   margin: 0 0 var(--s-4);
   font-family: var(--mono);
-  font-size: 1rem;
+  font-size: var(--t-lg);
 }
 
 /* An address with a port is one long unbreakable token. It has to be allowed
@@ -124,7 +124,7 @@
 
 .proto {
   font-family: var(--font);
-  font-size: 0.8125rem;
+  font-size: var(--t-sm);
   color: var(--text-muted);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
@@ -144,14 +144,14 @@
 }
 
 .definitions dt {
-  font-size: 0.8125rem;
+  font-size: var(--t-sm);
   color: var(--text-muted);
   margin-bottom: var(--s-0);
 }
 
 .definitions dd {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: var(--t-md);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -189,7 +189,7 @@
 
 .details summary {
   cursor: pointer;
-  font-size: 0.9375rem;
+  font-size: var(--t-md);
   color: var(--text-muted);
 }
 
@@ -200,7 +200,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   font-family: var(--mono);
-  font-size: 0.8125rem;
+  font-size: var(--t-sm);
   line-height: 1.55;
   overflow-x: auto;
   /* Without this the block's content width still sizes the grid track,

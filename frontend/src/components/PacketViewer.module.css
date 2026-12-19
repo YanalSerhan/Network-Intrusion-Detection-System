@@ -20,12 +20,12 @@
 }
 
 .title {
-  font-size: 0.9375rem;
+  font-size: var(--t-md);
   font-weight: 600;
 }
 
 .meta {
-  font-size: 0.8125rem;
+  font-size: var(--t-sm);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -33,7 +33,7 @@
 .summary {
   margin: var(--s-2) 0 var(--s-3);
   font-family: var(--mono);
-  font-size: 0.8125rem;
+  font-size: var(--t-sm);
   /* A capture summary is one long run of addresses, ports and flags with no
      ordinary break opportunity, so it paints past its box on a narrow screen. */
   overflow-wrap: anywhere;
@@ -50,20 +50,20 @@
 }
 
 .field dt {
-  font-size: 0.75rem;
+  font-size: var(--t-xs);
   color: var(--text-muted);
 }
 
 .field dd {
   margin: 0;
   font-family: var(--mono);
-  font-size: 0.8125rem;
+  font-size: var(--t-sm);
   word-break: break-all;
 }
 
 .details summary {
   cursor: pointer;
-  font-size: 0.875rem;
+  font-size: var(--t-base);
   color: var(--text-muted);
 }
 
@@ -71,7 +71,7 @@
    captured bytes would mislead an investigation. */
 .caveat {
   margin: var(--s-2) 0;
-  font-size: 0.8125rem;
+  font-size: var(--t-sm);
   color: var(--text-muted);
   max-width: 62ch;
 }

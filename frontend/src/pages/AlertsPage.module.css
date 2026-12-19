@@ -10,14 +10,14 @@
 }
 
 .heading {
-  font-size: 1.5rem;
+  font-size: var(--t-xl);
   margin-bottom: var(--s-2);
 }
 
 .scope {
   margin: 0;
   color: var(--text-muted);
-  font-size: 0.9375rem;
+  font-size: var(--t-md);
   max-width: 72ch;
 }
 
@@ -42,10 +42,14 @@
    and the only one with free-form input. */
 .searchField {
   flex: 1 1 16rem;
+  /* Capped. Left to grow it took roughly 1250px of a 1440px row for a field
+     holding an IP address, which made the four filters read as one giant
+     control and three afterthoughts instead of one group. */
+  max-width: 26rem;
 }
 
 .label {
-  font-size: 0.8125rem;
+  font-size: var(--t-sm);
   color: var(--text-muted);
 }
 
@@ -68,7 +72,7 @@
 }
 
 .pageLabel {
-  font-size: 0.875rem;
+  font-size: var(--t-base);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }

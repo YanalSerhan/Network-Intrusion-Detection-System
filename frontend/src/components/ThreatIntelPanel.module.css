@@ -56,12 +56,12 @@
 
 .ip {
   font-family: var(--mono);
-  font-size: 0.9375rem;
+  font-size: var(--t-md);
 }
 
 .score {
   color: var(--text-muted);
-  font-size: 0.875rem;
+  font-size: var(--t-base);
   font-variant-numeric: tabular-nums;
 }
 
@@ -76,14 +76,14 @@
 }
 
 .definitions dt {
-  font-size: 0.8125rem;
+  font-size: var(--t-sm);
   color: var(--text-muted);
   margin-bottom: var(--s-0);
 }
 
 .definitions dd {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: var(--t-md);
   word-break: break-word;
 }
 
@@ -95,6 +95,6 @@
   border-left: 2px solid var(--sev-medium);
   background: var(--surface-raised);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  font-size: 0.875rem;
+  font-size: var(--t-base);
   color: var(--text);
 }

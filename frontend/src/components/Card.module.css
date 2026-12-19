@@ -29,7 +29,7 @@
 }
 
 .title {
-  font-size: 0.9375rem;
+  font-size: var(--t-md);
   font-weight: 600;
   letter-spacing: normal;
   text-transform: none;

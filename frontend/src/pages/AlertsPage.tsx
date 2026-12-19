@@ -31,6 +31,12 @@ const WINDOWS = [
   { value: "168", label: "Last 7 days" },
 ];
 
+/** "1 alert" / "2 alerts", because "alert(s)" spends the reader's attention
+ *  to save the author a conditional. */
+function countAlerts(n: number): string {
+  return `${n.toLocaleString()} ${n === 1 ? "alert" : "alerts"}`;
+}
+
 export function AlertsPage() {
   const [severity, setSeverity] = useState<Severity | "">("");
   const [status, setStatus] = useState<AlertStatus | "">("");
@@ -164,8 +170,8 @@ export function AlertsPage() {
               alerts={visible}
               caption={
                 needle
-                  ? `${visible.length} of ${alerts.data.items.length} alert(s) on this page match “${search.trim()}”`
-                  : `${visible.length} alert(s) on this page`
+                  ? `${visible.length} of ${alerts.data.items.length} on this page match “${search.trim()}”`
+                  : `${countAlerts(visible.length)} on this page`
               }
             />
             <nav className={styles.pager} aria-label="Pagination">

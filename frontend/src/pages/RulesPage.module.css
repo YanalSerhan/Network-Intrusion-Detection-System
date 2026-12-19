@@ -10,14 +10,14 @@
 }
 
 .heading {
-  font-size: 1.5rem;
+  font-size: var(--t-xl);
   margin-bottom: var(--s-2);
 }
 
 .scope {
   margin: 0;
   color: var(--text-muted);
-  font-size: 0.9375rem;
+  font-size: var(--t-md);
   max-width: 72ch;
 }
 
@@ -34,7 +34,7 @@
 .count {
   margin: 0;
   color: var(--text-muted);
-  font-size: 0.9375rem;
+  font-size: var(--t-md);
 }
 
 .tnum {
@@ -58,14 +58,14 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9375rem;
+  font-size: var(--t-md);
   font-variant-numeric: tabular-nums;
 }
 
 .table th {
   text-align: left;
   font-weight: 500;
-  font-size: 0.8125rem;
+  font-size: var(--t-sm);
   color: var(--text-muted);
   padding: var(--s-2) var(--s-3);
   border-bottom: 1px solid var(--border-strong);
@@ -91,7 +91,7 @@
 .name {
   color: var(--text);
   font-weight: 600;
-  font-size: 0.9375rem;
+  font-size: var(--t-md);
 }
 
 .muted {
@@ -100,7 +100,7 @@
 
 .mono {
   font-family: var(--mono);
-  font-size: 0.8125rem;
+  font-size: var(--t-sm);
   color: var(--text-muted);
 }
 
@@ -113,7 +113,7 @@
   align-items: center;
   gap: var(--s-2);
   cursor: pointer;
-  font-size: 0.875rem;
+  font-size: var(--t-base);
 }
 
 /* A rule that is off is shown as off. Opacity alone would fail for anyone who
@@ -189,7 +189,7 @@
     content: attr(data-label);
     flex: none;
     color: var(--text-muted);
-    font-size: 0.8125rem;
+    font-size: var(--t-sm);
     font-family: var(--font);
   }
 
