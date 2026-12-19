@@ -32,6 +32,24 @@ const MITRE_URL = "https://attack.mitre.org";
 const MITRE_TITLE = "MITRE ATT&CK";
 const NO_MITRE = "No ATT&CK mapping for this detector.";
 
+/**
+ * The same clock the alert log uses, plus the year, because a detail page is
+ * a record rather than a scan. The default toLocaleString() printed
+ * "12/19/2026, 6:06:25 AM" next to a log reading "Dec 19, 06:06:25" — two
+ * formats for the same instant, on screens one click apart.
+ */
+function formatStamp(iso: string): string {
+  return new Date(iso).toLocaleString([], {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  });
+}
+
 export function AlertDetailPage() {
   const { alertId = "" } = useParams();
   const [busy, setBusy] = useState(false);
@@ -138,11 +156,11 @@ export function AlertDetailPage() {
           </div>
           <div>
             <dt>First seen</dt>
-            <dd>{new Date(data.timestamp).toLocaleString()}</dd>
+            <dd>{formatStamp(data.timestamp)}</dd>
           </div>
           <div>
             <dt>Last seen</dt>
-            <dd>{new Date(data.last_seen).toLocaleString()}</dd>
+            <dd>{formatStamp(data.last_seen)}</dd>
           </div>
           <div>
             <dt>Raised by</dt>
