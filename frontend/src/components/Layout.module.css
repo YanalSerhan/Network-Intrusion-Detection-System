@@ -21,93 +21,88 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  background: var(--surface);
+  background: var(--bg);
   border-bottom: 1px solid var(--border);
 }
 
 .inner {
   display: flex;
   align-items: center;
-  gap: var(--gap);
+  gap: var(--s-5);
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: 0.6rem 1rem;
+  padding: var(--s-3) var(--s-5);
 }
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-weight: 630;
+  font-size: 0.95rem;
   white-space: nowrap;
-}
-
-.mark {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--accent);
 }
 
 .navList {
   display: flex;
-  gap: 0.25rem;
+  gap: var(--s-1);
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
+/* Menu at reading size and native spacing: a tool's navigation is read, not
+   admired, and tracked-out small caps slow that down. */
 .navLink {
   display: block;
-  padding: 0.4rem 0.75rem;
+  padding: 0.3rem 0.6rem;
   border-radius: var(--radius-sm);
   color: var(--text-muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: normal;
   text-decoration: none;
-  transition: background var(--transition), color var(--transition);
+  transition: color var(--transition);
 }
 
 .navLink:hover {
-  background: var(--surface-raised);
   color: var(--text);
 }
 
 /* The active page is marked by weight and an underline as well as colour, so
-   the current location is not signalled by colour alone. */
+   the current location is not signalled by colour alone. The underline is
+   neutral, not accent-coloured: chrome does not compete with severity. */
 .navLinkActive {
   color: var(--text);
-  font-weight: 600;
-  box-shadow: inset 0 -2px 0 var(--accent);
+  font-weight: 630;
+  box-shadow: inset 0 -2px 0 var(--text);
 }
 
 .actions {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--s-2);
   margin-left: auto;
 }
 
 .themeButton {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   display: grid;
   place-items: center;
-  font-size: 1rem;
-  background: var(--surface-raised);
-  color: var(--text);
+  background: transparent;
+  color: var(--text-muted);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
 .themeButton:hover {
-  border-color: var(--accent);
+  color: var(--text);
+  border-color: var(--border-strong);
 }
 
 .main {
   max-width: var(--max-width);
   margin: 0 auto;
-  padding: 1.25rem 1rem 3rem;
+  padding: var(--s-6) var(--s-5) var(--s-7);
 }
 
 /* Focusing <main> via the skip link must not draw a ring around the whole
@@ -119,21 +114,32 @@
 @media (max-width: 900px) {
   .inner {
     flex-wrap: wrap;
+    gap: var(--s-3) var(--s-4);
   }
 
   .navList {
     order: 3;
     width: 100%;
-    overflow-x: auto;
+    /* Wrap rather than scroll. At a large browser default font the three
+       links no longer fit one line, and a horizontal scroller hides the
+       page you are not on instead of simply using a second row. */
+    flex-wrap: wrap;
   }
 }
 
 @media (max-width: 600px) {
+  .inner {
+    padding: var(--s-3) var(--s-4);
+  }
+
+  /* The product name may wrap at a large default font. Holding it on one line
+     is what pushed the header past the viewport instead of reflowing. */
   .brand {
-    font-size: 0.95rem;
+    white-space: normal;
+    min-width: 0;
   }
 
   .main {
-    padding: 1rem 0.75rem 2.5rem;
+    padding: var(--s-5) var(--s-4) var(--s-6);
   }
 }

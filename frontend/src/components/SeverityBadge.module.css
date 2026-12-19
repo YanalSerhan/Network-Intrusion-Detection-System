@@ -1,18 +1,68 @@
-/* Severity pills. Colours are reinforced by the text label in the component. */
+/**
+ * Severity pills, ranked by treatment as well as hue.
+ *
+ * Every level used to be a filled, saturated pill. In a table where most rows
+ * are High or Medium that reads as confetti: five equally loud colours, so the
+ * ranking they encode is lost exactly where it matters most.
+ *
+ * Now weight follows rank. Critical and High are filled and carry the page's
+ * strongest colour. Medium, Low and Info are quiet — a tinted outline with the
+ * severity word in its own hue. Scanning a long list, the eye lands on the two
+ * levels that need a decision, and the rest stay readable without shouting.
+ *
+ * Colour never carries the meaning alone: the component always renders the
+ * severity word, at every level (WCAG 1.4.1).
+ */
 
 .badge {
   display: inline-block;
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
+  min-width: 4.5rem;
+  padding: 0.08rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
   font-size: 0.78rem;
-  font-weight: 650;
-  letter-spacing: 0.01em;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-align: center;
   white-space: nowrap;
+}
+
+/* Acts-now levels: filled. */
+.critical,
+.high {
   color: var(--sev-text);
 }
 
-.critical { background: var(--sev-critical); }
-.high     { background: var(--sev-high); }
-.medium   { background: var(--sev-medium); }
-.low      { background: var(--sev-low); }
-.info     { background: var(--sev-info); }
+.critical {
+  background: var(--sev-critical);
+  border-color: var(--sev-critical);
+}
+
+.high {
+  background: var(--sev-high);
+  border-color: var(--sev-high);
+}
+
+/* Context levels: quiet. The hue still identifies the level, but it sits at
+   text weight rather than as a filled block. */
+.medium,
+.low,
+.info {
+  background: transparent;
+}
+
+.medium {
+  color: var(--sev-medium);
+  border-color: color-mix(in srgb, var(--sev-medium) 45%, transparent);
+}
+
+.low {
+  color: var(--sev-low);
+  border-color: color-mix(in srgb, var(--sev-low) 45%, transparent);
+}
+
+.info {
+  color: var(--sev-info);
+  border-color: color-mix(in srgb, var(--sev-info) 45%, transparent);
+}

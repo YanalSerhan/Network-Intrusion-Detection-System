@@ -1,25 +1,35 @@
+/**
+ * Loading, error and empty states.
+ *
+ * Left-aligned rather than centred: these sit inside panels whose content is
+ * left-aligned, and a centred line of text in an otherwise left-aligned
+ * column reads as a layout error rather than a message.
+ */
+
 .state {
   margin: 0;
-  padding: 1.25rem 0;
-  text-align: center;
+  padding: var(--s-3) 0;
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
+  max-width: 62ch;
 }
 
 .errorText {
-  margin: 0 0 0.6rem;
+  margin: 0 0 var(--s-2);
   color: var(--sev-critical);
 }
 
 .retry {
-  padding: 0.35rem 0.8rem;
+  padding: 0.3rem 0.7rem;
   background: var(--surface-raised);
   color: var(--text);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 0.875rem;
   cursor: pointer;
 }
 
 .retry:hover {
-  border-color: var(--accent);
+  border-color: var(--text-muted);
 }

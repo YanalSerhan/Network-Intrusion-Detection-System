@@ -1,31 +1,90 @@
+/**
+ * Packet evidence viewer.
+ *
+ * Evidence is reference material, not a signal, so the whole block is neutral
+ * and separated by space rather than a drawn card.
+ */
+
 .packet {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 0.75rem;
-  margin-bottom: 0.75rem;
+  padding: var(--s-3);
+  margin-bottom: var(--s-3);
 }
 
-.header { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
-.title { font-size: 0.92rem; }
-.meta { font-size: 0.78rem; color: var(--text-muted); }
+.header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
 
-.summary { margin: 0.4rem 0 0.6rem; font-family: var(--mono); font-size: 0.82rem; }
+.title {
+  font-size: 0.9375rem;
+  font-weight: 630;
+}
 
-.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.5rem; margin: 0 0 0.6rem; }
-.field dt { font-size: 0.73rem; color: var(--text-muted); }
-.field dd { margin: 0; font-family: var(--mono); font-size: 0.8rem; word-break: break-all; }
+.meta {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
 
-.details summary { cursor: pointer; font-size: 0.85rem; color: var(--text-muted); }
-.caveat { margin: 0.5rem 0 0.4rem; font-size: 0.78rem; color: var(--text-muted); }
+.summary {
+  margin: var(--s-2) 0 var(--s-3);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  /* A capture summary is one long run of addresses, ports and flags with no
+     ordinary break opportunity, so it paints past its box on a narrow screen. */
+  overflow-wrap: anywhere;
+}
+
+.fields {
+  display: grid;
+  /* min(…, 100%) so the track floor can never exceed the container. At a
+     large browser default font a bare rem floor is wider than a phone
+     viewport, and the grid overflows instead of collapsing to one column. */
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  gap: var(--s-2) var(--s-3);
+  margin: 0 0 var(--s-3);
+}
+
+.field dt {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.field dd {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  word-break: break-all;
+}
+
+.details summary {
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+/* The caveat stays with the pane it qualifies: a synthesised dump read as
+   captured bytes would mislead an investigation. */
+.caveat {
+  margin: var(--s-2) 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  max-width: 62ch;
+}
 
 .hex {
   margin: 0;
-  padding: 0.7rem;
+  padding: var(--s-3);
   background: var(--surface-raised);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   font-family: var(--mono);
   font-size: 0.76rem;
-  line-height: 1.45;
+  line-height: 1.5;
   overflow-x: auto;
+  min-width: 0;
 }

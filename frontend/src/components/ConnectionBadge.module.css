@@ -1,26 +1,37 @@
+/**
+ * Live-connection indicator.
+ *
+ * Sits in the header beside the product name, so it is deliberately quiet:
+ * a steady feed should not draw the eye. Only the degraded states carry
+ * colour, and the word always states which state it is.
+ */
+
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.2rem 0.6rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-raised);
-  font-size: 0.78rem;
+  gap: var(--s-2);
+  font-size: 0.8125rem;
   color: var(--text-muted);
   white-space: nowrap;
 }
 
 .dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--text-muted);
+  background: var(--text-faint);
+  flex: none;
 }
 
 .open .dot { background: var(--sev-low); }
 .connecting .dot { background: var(--sev-medium); }
 .closed .dot { background: var(--sev-critical); }
+
+/* A broken feed is the one header state worth interrupting for. */
+.connecting,
+.closed {
+  color: var(--text);
+}
 
 @media (max-width: 600px) {
   .label { display: none; }

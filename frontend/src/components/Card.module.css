@@ -1,3 +1,16 @@
+/**
+ * A titled section.
+ *
+ * Previously every panel was a bordered box with an uppercase, letter-spaced
+ * label and an internal divider rule. Seven of those on one screen read as a
+ * grid of equal containers with no hierarchy — the chrome competed with the
+ * contents for attention.
+ *
+ * Now the heading is sentence case at reading size and the panel is held
+ * together by a quiet surface rather than a drawn frame. Rank between panels
+ * comes from the page's layout, not from each one shouting equally.
+ */
+
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -9,23 +22,22 @@
 
 .header {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.7rem 1rem;
-  border-bottom: 1px solid var(--border);
+  gap: var(--s-2);
+  padding: var(--s-4) var(--s-4) 0;
 }
 
 .title {
-  font-size: 0.82rem;
-  font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
+  font-size: 0.9375rem;
+  font-weight: 630;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text);
 }
 
 .body {
-  padding: 1rem;
+  padding: var(--s-3) var(--s-4) var(--s-4);
   flex: 1;
   min-width: 0;
 }

@@ -35,7 +35,7 @@ export function PpsChart({ points }: { points: StatisticsPoint[] }) {
   }));
 
   return (
-    <div style={{ width: "100%", height: 200 }}>
+    <div style={{ width: "100%", height: 220 }}>
       <ResponsiveContainer>
         <AreaChart data={data} margin={{ top: 4, right: 8, bottom: 0, left: -18 }}>
           <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
@@ -59,15 +59,15 @@ export function PpsChart({ points }: { points: StatisticsPoint[] }) {
               fontSize: "0.85rem",
             }}
             labelStyle={{ color: "var(--text-muted)" }}
-            formatter={(value: number) => [value.toLocaleString(), "Packets/sec"]}
+            formatter={(value: number) => [`${value.toLocaleString()} pkt/s`, "Throughput"]}
           />
           <Area
             type="monotone"
             dataKey="pps"
-            stroke="var(--accent)"
+            stroke="var(--data)"
             strokeWidth={2}
-            fill="var(--accent)"
-            fillOpacity={0.12}
+            fill="var(--data)"
+            fillOpacity={0.14}
             isAnimationActive={false}
           />
         </AreaChart>

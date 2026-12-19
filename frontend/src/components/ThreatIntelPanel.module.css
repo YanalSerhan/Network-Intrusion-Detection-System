@@ -1,31 +1,100 @@
-.panel { display: flex; flex-direction: column; gap: 0.9rem; }
+/**
+ * Threat intel enrichment panel.
+ *
+ * The verdict is the only filled element: it is a risk judgement, so it earns
+ * saturation on the same terms as a severity badge. Everything beneath it is
+ * attribution, which is reference material and stays neutral.
+ */
 
-.summary { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
 
 .verdict {
-  padding: 0.1rem 0.55rem;
-  border-radius: 999px;
+  padding: 0.08rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
   font-size: 0.78rem;
-  font-weight: 650;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.malicious,
+.suspicious {
   color: var(--sev-text);
 }
 
-.malicious { background: var(--sev-critical); }
-.suspicious { background: var(--sev-high); }
-.clean { background: var(--sev-low); }
-.unknown { background: var(--text-muted); }
+.malicious {
+  background: var(--sev-critical);
+  border-color: var(--sev-critical);
+}
 
-.ip { font-family: var(--mono); font-size: 0.9rem; }
-.score { color: var(--text-muted); font-size: 0.85rem; }
+.suspicious {
+  background: var(--sev-high);
+  border-color: var(--sev-high);
+}
+
+/* "Clean" and "unknown" are not warnings, so they do not shout. */
+.clean {
+  color: var(--sev-low);
+  border-color: color-mix(in srgb, var(--sev-low) 45%, transparent);
+}
+
+.unknown {
+  color: var(--text-muted);
+  border-color: var(--border-strong);
+}
+
+.ip {
+  font-family: var(--mono);
+  font-size: 0.9375rem;
+}
+
+.score {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
 
 .definitions {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 0.75rem 1rem;
+  /* min(…, 100%) so the track floor can never exceed the container. At a
+     large browser default font a bare rem floor is wider than a phone
+     viewport, and the grid overflows instead of collapsing to one column. */
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  gap: var(--s-3) var(--s-4);
   margin: 0;
 }
 
-.definitions dt { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.1rem; }
-.definitions dd { margin: 0; font-size: 0.9rem; word-break: break-word; }
+.definitions dt {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  margin-bottom: 0.1rem;
+}
 
-.partial { margin: 0; font-size: 0.83rem; color: var(--sev-medium); }
+.definitions dd {
+  margin: 0;
+  font-size: 0.9375rem;
+  word-break: break-word;
+}
+
+/* A provider outage must not be read as a clean verdict, so it is stated in
+   the warning hue rather than as muted small print. */
+.partial {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border-left: 2px solid var(--sev-medium);
+  background: var(--surface-raised);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 0.875rem;
+  color: var(--text);
+}

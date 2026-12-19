@@ -1,5 +1,11 @@
-/* Alert table. Horizontal scroll on narrow screens beats truncating columns
-   an analyst needs; the wrapper is focusable so it can be scrolled by keyboard. */
+/**
+ * Alert table.
+ *
+ * Horizontal scroll on narrow screens beats truncating columns an analyst
+ * needs. Rows are separated by space and a hairline rather than a full grid:
+ * a dense log is easier to scan down when the only strong horizontal line is
+ * the one under the header.
+ */
 
 .scroll {
   overflow-x: auto;
@@ -9,29 +15,40 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.86rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .caption {
   text-align: left;
   color: var(--text-muted);
-  font-size: 0.8rem;
-  padding-bottom: 0.5rem;
+  font-size: 0.8125rem;
+  padding-bottom: var(--s-2);
 }
 
 .table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   text-align: left;
   font-weight: 500;
+  font-size: 0.8125rem;
   color: var(--text-muted);
-  padding: 0.4rem 0.7rem;
+  background: var(--surface);
+  padding: var(--s-2) var(--s-3);
   white-space: nowrap;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-strong);
 }
 
 .table td {
-  padding: 0.45rem 0.7rem;
+  padding: 0.4rem var(--s-3);
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
+  vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .table tbody tr:hover {
@@ -41,7 +58,7 @@
 .mono,
 .time {
   font-family: var(--mono);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--text-muted);
 }
 
@@ -50,8 +67,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The detector name is the row's subject, so it carries body colour and
+   weight; the accent appears only on interaction. */
 .link {
   color: var(--text);
+  font-weight: 500;
   text-decoration: none;
   border-bottom: 1px solid transparent;
 }
@@ -59,4 +79,80 @@
 .link:hover {
   color: var(--accent);
   border-bottom-color: var(--accent);
+}
+
+/* ── Phone: one block per alert ──────────────────────────────────────────────
+   A seven-column log cannot be read on a 390px screen. Scrolling it sideways
+   pushes the detector name — the row's identity — off the left edge, so the
+   remaining columns belong to nothing. Below 700px each alert becomes a block
+   with its label beside each value, printed from data-label so the table's
+   semantics and its DOM text are untouched. */
+@media (max-width: 700px) {
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+
+  /* Headers stay in the accessibility tree for screen readers but are not
+     drawn, because every value now carries its own visible label. */
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .table tr {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: var(--s-2) var(--s-3);
+    margin-bottom: var(--s-2);
+  }
+
+  .table tbody tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .table td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-3);
+    padding: 0.2rem 0;
+    border-bottom: none;
+    white-space: normal;
+    text-align: left;
+  }
+
+  .table td::before {
+    content: attr(data-label);
+    flex: none;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-family: var(--font);
+  }
+
+  /* The detector name leads the block, so it needs no repeated label. */
+  .table td[data-label="Detector or rule"] {
+    padding-bottom: var(--s-2);
+    margin-bottom: var(--s-1);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table td[data-label="Detector or rule"]::before {
+    display: none;
+  }
+
+  .table td[data-label="Detector or rule"] .link {
+    font-size: 0.9375rem;
+  }
+
+  .numeric {
+    text-align: right;
+  }
 }
