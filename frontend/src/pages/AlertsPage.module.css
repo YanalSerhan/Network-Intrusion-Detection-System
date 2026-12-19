@@ -1,52 +1,89 @@
-.heading { font-size: 1.35rem; margin-bottom: 1rem; }
+/**
+ * Alert log layout.
+ *
+ * The filter row and the results read as one unit: shared controls on top,
+ * the table they scope directly beneath, with no frame between them.
+ */
 
-.filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 0.75rem;
+.pageHead {
+  margin-bottom: var(--s-5);
 }
 
-.field { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.heading {
+  font-size: 1.5rem;
+  margin-bottom: var(--s-2);
+}
 
-.label { font-size: 0.78rem; color: var(--text-muted); }
+.scope {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  max-width: 72ch;
+}
 
-.field input,
-.field select {
-  padding: 0.4rem 0.55rem;
-  background: var(--surface-raised);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  font: inherit;
-  font-size: 0.88rem;
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s-3);
+  padding-bottom: var(--s-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
   min-width: 0;
+  flex: 0 1 11rem;
 }
 
-.results { margin-top: 1rem; }
+/* Search takes the remaining width: it is the control most often typed into
+   and the only one with free-form input. */
+.searchField {
+  flex: 1 1 16rem;
+}
+
+.label {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.results {
+  margin-top: var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--s-4);
+}
 
 .pager {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  padding-top: 0.9rem;
+  justify-content: flex-end;
+  gap: var(--s-3);
+  padding-top: var(--s-4);
+  margin-top: var(--s-2);
+  border-top: 1px solid var(--border);
 }
 
-.pager button {
-  padding: 0.35rem 0.9rem;
-  background: var(--surface-raised);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  font: inherit;
-  font-size: 0.88rem;
+.pageLabel {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-.pager button:hover:not(:disabled) { border-color: var(--accent); }
+@media (max-width: 600px) {
+  .field,
+  .searchField {
+    flex: 1 1 100%;
+  }
 
-/* Disabled controls keep a visible label; hiding them would make the pager
-   jump around as pages change. */
-.pager button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .results {
+    padding: var(--s-3);
+  }
 
-.pageLabel { font-size: 0.85rem; color: var(--text-muted); }
+  .pager {
+    justify-content: space-between;
+  }
+}

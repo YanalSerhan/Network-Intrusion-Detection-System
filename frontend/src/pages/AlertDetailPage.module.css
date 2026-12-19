@@ -1,70 +1,223 @@
-.breadcrumb { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.6rem; }
-.breadcrumb a { color: var(--text-muted); }
-.breadcrumb a:hover { color: var(--accent); }
+/**
+ * Alert detail layout.
+ *
+ * Reading order is the investigation order: what fired, what to do about it,
+ * what it claims, what corroborates it, what proves it.
+ */
 
-.header { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
-.heading { font-size: 1.35rem; }
-
-.description { color: var(--text-muted); margin: 0.4rem 0 1rem; }
-
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: 1rem;
-  margin-bottom: 1rem;
+.breadcrumb {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin-bottom: var(--s-3);
+  /* The trailing crumb is the detector name: one long unbreakable word that
+     runs off the edge of a narrow viewport unless it is allowed to break. */
+  overflow-wrap: anywhere;
 }
 
-.stack { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
-.spaced { margin-top: 1rem; }
+.breadcrumb a {
+  color: var(--text-muted);
+}
+
+.breadcrumb a:hover {
+  color: var(--accent);
+}
+
+.header {
+  margin-bottom: var(--s-4);
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+
+.heading {
+  font-size: 1.5rem;
+  /* Detector names are long single words (SshBruteForceDetector). Without a
+     break opportunity the heading cannot reflow and pushes a narrow viewport
+     sideways at a large browser default font. */
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.description {
+  margin: var(--s-2) 0 0;
+  color: var(--text-muted);
+  font-size: 1rem;
+  max-width: 70ch;
+}
+
+/* ── Triage ──────────────────────────────────────────────────────────────── */
+
+.triage {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+  padding: var(--s-4);
+  margin-bottom: var(--s-6);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+}
+
+.statusField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.enrichField {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+
+.fieldLabel {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+/* An action that leaves the network needs its consequence stated next to it,
+   not in a tooltip. */
+.hint {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  max-width: 34ch;
+}
+
+/* ── Detection ───────────────────────────────────────────────────────────── */
+
+.block {
+  margin-bottom: var(--s-6);
+}
+
+.sectionHeading {
+  font-size: 1.0625rem;
+  margin-bottom: var(--s-3);
+}
+
+.flow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-3);
+  margin: 0 0 var(--s-4);
+  font-family: var(--mono);
+  font-size: 1rem;
+}
+
+/* An address with a port is one long unbreakable token. It has to be allowed
+   to break, or the detection line alone pushes a narrow viewport sideways. */
+.endpoint {
+  color: var(--text);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.arrow {
+  color: var(--text-faint);
+}
+
+.proto {
+  font-family: var(--font);
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0 0.4rem;
+  text-transform: uppercase;
+}
 
 .definitions {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 0.75rem 1rem;
+  /* min(…, 100%) so the track floor can never exceed the container. At a
+     large browser default font a bare rem floor is wider than a phone
+     viewport, and the grid overflows instead of collapsing to one column. */
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: var(--s-3) var(--s-4);
   margin: 0;
+  max-width: 60rem;
 }
 
-.definitions dt { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.1rem; }
-.definitions dd { margin: 0; font-size: 0.9rem; }
+.definitions dt {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  margin-bottom: 0.1rem;
+}
 
-.mono { font-family: var(--mono); font-size: 0.85rem; }
+.definitions dd {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
 
-.mitre { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
-.mitre li { display: flex; flex-direction: column; gap: 0.1rem; }
-.mitreLabel { font-size: 0.75rem; color: var(--text-muted); }
+/* ── Supporting panels ───────────────────────────────────────────────────── */
 
-.actions { display: flex; align-items: flex-end; gap: 0.75rem; flex-wrap: wrap; }
-.statusField { display: flex; flex-direction: column; gap: 0.25rem; }
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: var(--s-4);
+  margin-bottom: var(--s-6);
+  align-items: start;
+}
 
-.actions select,
-.actions button {
-  padding: 0.4rem 0.7rem;
-  background: var(--surface-raised);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  font: inherit;
-  font-size: 0.88rem;
+.mitre {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.mitre li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+/* ── Evidence ────────────────────────────────────────────────────────────── */
+
+.details {
+  margin-bottom: var(--s-4);
+}
+
+.details summary {
   cursor: pointer;
+  font-size: 0.9375rem;
+  color: var(--text-muted);
 }
-
-.actions button:hover:not(:disabled) { border-color: var(--accent); }
-.actions button:disabled { opacity: 0.5; cursor: progress; }
-
-.details { margin-bottom: 1rem; }
-.details summary { cursor: pointer; font-size: 0.88rem; color: var(--text-muted); }
 
 .json {
-  margin: 0.6rem 0 0;
-  padding: 0.7rem;
+  margin: var(--s-3) 0 0;
+  padding: var(--s-3);
   background: var(--surface-raised);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   font-family: var(--mono);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
+  line-height: 1.55;
   overflow-x: auto;
+  /* Without this the block's content width still sizes the grid track,
+     so the scroller never engages and the page widens instead. */
+  min-width: 0;
 }
 
 @media (max-width: 900px) {
-  .grid { grid-template-columns: minmax(0, 1fr); }
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .triage {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-3);
+  }
 }

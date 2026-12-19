@@ -1,36 +1,172 @@
-/* Overview layout. Grids collapse to one column below 900px so nothing is
-   squeezed into an unreadable width on a tablet or phone. */
+/**
+ * Overview layout.
+ *
+ * Rank is carried by position and space rather than by giving every panel an
+ * identical frame: the decision comes first and is the only section with a
+ * raised surface, context follows at a quieter weight. Grids collapse to one
+ * column below 900px so nothing is squeezed into an unreadable width.
+ */
+
+.pageHead {
+  margin-bottom: var(--s-6);
+}
 
 .heading {
-  font-size: 1.35rem;
-  margin-bottom: 1rem;
+  font-size: 1.5rem;
+  margin-bottom: var(--s-2);
 }
 
-.tiles {
+.scope {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.statusOk {
+  color: var(--text-muted);
+}
+
+/* A degraded feed is stated in words and given weight, because every number
+   on the page is suspect while it is true. */
+.statusWarn {
+  color: var(--sev-medium);
+  font-weight: 600;
+}
+
+/* ── Lead: the decision ──────────────────────────────────────────────────── */
+
+.attention {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: var(--s-4);
+  margin-bottom: var(--s-6);
+}
+
+.attentionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+  margin-bottom: var(--s-3);
+}
+
+.sectionHeading {
+  font-size: 1.0625rem;
+  font-weight: 630;
+  letter-spacing: normal;
+}
+
+.attentionCount {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+.clear {
+  margin: 0;
+  padding: var(--s-3) 0;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+/* ── Secondary blocks ────────────────────────────────────────────────────── */
+
+.block {
+  margin-bottom: var(--s-6);
+}
+
+.blockNote {
+  margin: var(--s-2) 0 var(--s-4);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  max-width: 68ch;
+}
+
+/* ── Severity distribution ───────────────────────────────────────────────── */
+
+.mix {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  max-width: 44rem;
+}
+
+.mixRow {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0.75rem;
-  margin-bottom: 1rem;
+  grid-template-columns: 5.5rem minmax(0, 1fr) 4rem;
+  align-items: center;
+  gap: var(--s-3);
 }
 
-.chartRow {
+.mixLabel {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  text-transform: capitalize;
+}
+
+.mixTrack {
+  display: block;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--data-faint);
+  overflow: hidden;
+}
+
+.mixFill {
+  display: block;
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* The distribution is the one chart where severity hue is the subject, so it
+   keeps the full palette; bars elsewhere stay neutral. */
+.critical { background: var(--sev-critical); }
+.high     { background: var(--sev-high); }
+.medium   { background: var(--sev-medium); }
+.low      { background: var(--sev-low); }
+.info     { background: var(--sev-info); }
+
+/* The count is text, never only a bar length. */
+.mixValue {
+  text-align: right;
+  font-size: 0.875rem;
+}
+
+/* ── Context columns ─────────────────────────────────────────────────────── */
+
+.split {
   display: grid;
   /* minmax(0, …) rather than 1fr: without it a wide table forces the column
      past the container and the whole page scrolls sideways. */
-  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-  gap: 1rem;
-  margin-bottom: 1rem;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  gap: var(--s-4);
 }
 
 .stack {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--s-4);
   min-width: 0;
 }
 
 @media (max-width: 900px) {
-  .chartRow {
+  .split {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mixRow {
+    grid-template-columns: 4.5rem minmax(0, 1fr) 3.25rem;
+    gap: var(--s-2);
   }
 }

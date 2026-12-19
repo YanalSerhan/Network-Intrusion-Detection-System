@@ -1,36 +1,204 @@
-.heading { font-size: 1.35rem; margin-bottom: 0.5rem; }
-.note { color: var(--text-muted); font-size: 0.88rem; margin: 0 0 1rem; max-width: 62ch; }
+/**
+ * Rules layout.
+ *
+ * The count beside the reload button is the reconciliation: "9 of 12 active"
+ * states the consequence of every toggle on the page in one line.
+ */
 
-.scroll { overflow-x: auto; }
+.pageHead {
+  margin-bottom: var(--s-4);
+}
 
-.table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.heading {
+  font-size: 1.5rem;
+  margin-bottom: var(--s-2);
+}
+
+.scope {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  max-width: 72ch;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  padding-bottom: var(--s-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.count {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.panel {
+  margin-top: var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--s-4);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
 
 .table th {
   text-align: left;
   font-weight: 500;
+  font-size: 0.8125rem;
   color: var(--text-muted);
-  padding: 0.4rem 0.7rem;
-  border-bottom: 1px solid var(--border);
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--border-strong);
   white-space: nowrap;
 }
 
-.table td { padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
-
-.name { color: var(--text); font-weight: 500; }
-.mono { font-family: var(--mono); font-size: 0.82rem; color: var(--text-muted); }
-
-.toggle { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; }
-
-.reload {
-  padding: 0.3rem 0.7rem;
-  background: var(--surface-raised);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  font: inherit;
-  font-size: 0.82rem;
-  cursor: pointer;
+.table td {
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  vertical-align: middle;
 }
 
-.reload:hover:not(:disabled) { border-color: var(--accent); }
-.reload:disabled { opacity: 0.5; cursor: progress; }
+.table tbody tr:last-child td,
+.table tbody tr:last-child th {
+  border-bottom: none;
+}
+
+.table tbody th {
+  border-bottom: 1px solid var(--border);
+}
+
+.name {
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.numeric {
+  text-align: right;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+/* A rule that is off is shown as off. Opacity alone would fail for anyone who
+   cannot perceive the contrast change, so the row also keeps its "Disabled"
+   word and the name loses its weight. */
+.disabledRow .name {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.disabledRow td:not(:last-child),
+.disabledRow th {
+  opacity: 0.55;
+}
+
+/* A toggle mid-flight should not look like a finished state. */
+.table tbody tr[data-busy="true"] {
+  background: var(--surface-raised);
+}
+
+/* ── Phone: one block per rule ───────────────────────────────────────────────
+   Same reasoning as the alert log: scrolling a six-column table sideways
+   takes the rule name off screen, leaving a toggle that belongs to nothing
+   visible — and this toggle turns a detector off. Labels are printed from
+   data-label, so the table semantics and DOM text are unchanged. */
+@media (max-width: 700px) {
+  .table,
+  .table tbody,
+  .table tr,
+  .table td,
+  .table tbody th {
+    display: block;
+    width: 100%;
+  }
+
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .table tbody tr {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: var(--s-2) var(--s-3);
+    margin-bottom: var(--s-2);
+  }
+
+  /* The rule name heads its block. */
+  .table tbody th {
+    padding: 0 0 var(--s-2);
+    margin-bottom: var(--s-1);
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    white-space: normal;
+  }
+
+  .table td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-3);
+    padding: 0.2rem 0;
+    border-bottom: none;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .table td::before {
+    content: attr(data-label);
+    flex: none;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-family: var(--font);
+  }
+
+  .disabledRow td:not(:last-child),
+  .disabledRow th {
+    opacity: 1;
+  }
+
+  .disabledRow {
+    opacity: 0.72;
+  }
+}

@@ -9,13 +9,16 @@
  * The free-text box filters the current page only, and says so — pretending to
  * search everything while only seeing 100 rows would be worse than not
  * offering it.
+ *
+ * Presentation note: the filters are one row of shared controls rather than a
+ * framed panel. They act on everything below them, so boxing them made the
+ * page read as two unrelated cards instead of one scope and its result.
  */
 import { useState } from "react";
 
 import { api } from "../api/client";
 import { ALERT_STATUSES, SEVERITIES, type AlertStatus, type Severity } from "../api/types";
 import { AlertTable } from "../components/AlertTable";
-import { Card } from "../components/Card";
 import { Empty, ErrorState, Loading } from "../components/States";
 import { useApi } from "../hooks/useApi";
 import styles from "./AlertsPage.module.css";
@@ -67,104 +70,128 @@ export function AlertsPage() {
       : true,
   );
 
+  const filtered = Boolean(severity || status || hours);
+
   return (
     <>
-      <h1 className={styles.heading}>Alerts</h1>
-
-      <Card title="Filters">
-        <div className={styles.filters}>
-          <label className={styles.field}>
-            <span className={styles.label}>Search this page</span>
-            <input
-              type="search"
-              value={search}
-              placeholder="Detector, IP or protocol"
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </label>
-
-          <label className={styles.field}>
-            <span className={styles.label}>Severity</span>
-            <select
-              value={severity}
-              onChange={(event) => updateFilter(setSeverity)(event.target.value as Severity | "")}
-            >
-              <option value="">All severities</option>
-              {SEVERITIES.map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className={styles.field}>
-            <span className={styles.label}>Status</span>
-            <select
-              value={status}
-              onChange={(event) =>
-                updateFilter(setStatus)(event.target.value as AlertStatus | "")
-              }
-            >
-              <option value="">All statuses</option>
-              {ALERT_STATUSES.map((value) => (
-                <option key={value} value={value}>
-                  {value.replace("_", " ")}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className={styles.field}>
-            <span className={styles.label}>Time range</span>
-            <select value={hours} onChange={(event) => updateFilter(setHours)(event.target.value)}>
-              {WINDOWS.map((window) => (
-                <option key={window.value} value={window.value}>
-                  {window.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-      </Card>
-
-      <div className={styles.results}>
-        <Card title="Results">
-          {alerts.loading && <Loading label="Loading alerts" />}
-          {alerts.error && <ErrorState message={alerts.error} onRetry={alerts.refresh} />}
-
-          {alerts.data && visible.length === 0 && (
-            <Empty
-              message={
-                needle
-                  ? "No alerts on this page match your search."
-                  : "No alerts match these filters."
-              }
-            />
-          )}
-
-          {alerts.data && visible.length > 0 && (
-            <>
-              <AlertTable alerts={visible} caption={`Showing ${visible.length} alert(s)`} />
-              <nav className={styles.pager} aria-label="Pagination">
-                <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)}>
-                  Previous
-                </button>
-                <span className={styles.pageLabel} aria-live="polite">
-                  Page {page + 1}
-                </span>
-                <button
-                  type="button"
-                  disabled={!alerts.data.meta.has_more}
-                  onClick={() => setPage(page + 1)}
-                >
-                  Next
-                </button>
-              </nav>
-            </>
-          )}
-        </Card>
+      <div className={styles.pageHead}>
+        <h1 className={styles.heading}>Alerts</h1>
+        <p className={styles.scope}>
+          Page {page + 1}, up to {PAGE_SIZE} alerts per page. Filters run on the server; the
+          search box narrows only the rows already on this page.
+        </p>
       </div>
+
+      <div className={styles.controls} role="group" aria-label="Filter alerts">
+        <label className={`${styles.field} ${styles.searchField}`}>
+          <span className={styles.label}>Search this page</span>
+          <input
+            className="control"
+            type="search"
+            value={search}
+            placeholder="Detector, IP or protocol"
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </label>
+
+        <label className={styles.field}>
+          <span className={styles.label}>Severity</span>
+          <select
+            className="control"
+            value={severity}
+            onChange={(event) => updateFilter(setSeverity)(event.target.value as Severity | "")}
+          >
+            <option value="">All severities</option>
+            {SEVERITIES.map((value) => (
+              <option key={value} value={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className={styles.field}>
+          <span className={styles.label}>Status</span>
+          <select
+            className="control"
+            value={status}
+            onChange={(event) => updateFilter(setStatus)(event.target.value as AlertStatus | "")}
+          >
+            <option value="">All statuses</option>
+            {ALERT_STATUSES.map((value) => (
+              <option key={value} value={value}>
+                {value.replace("_", " ")}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className={styles.field}>
+          <span className={styles.label}>Time range</span>
+          <select
+            className="control"
+            value={hours}
+            onChange={(event) => updateFilter(setHours)(event.target.value)}
+          >
+            {WINDOWS.map((window) => (
+              <option key={window.value} value={window.value}>
+                {window.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <section className={styles.results} aria-label="Results">
+        {alerts.loading && <Loading label="Loading alerts" />}
+        {alerts.error && <ErrorState message={alerts.error} onRetry={alerts.refresh} />}
+
+        {alerts.data && visible.length === 0 && (
+          <Empty
+            message={
+              needle
+                ? "No alerts on this page match your search."
+                : filtered
+                  ? "No alerts match these filters. Widen the time range or clear a filter."
+                  : "No alerts have been recorded yet."
+            }
+          />
+        )}
+
+        {alerts.data && visible.length > 0 && (
+          <>
+            <AlertTable
+              alerts={visible}
+              caption={
+                needle
+                  ? `${visible.length} of ${alerts.data.items.length} alert(s) on this page match “${search.trim()}”`
+                  : `${visible.length} alert(s) on this page`
+              }
+            />
+            <nav className={styles.pager} aria-label="Pagination">
+              <button
+                type="button"
+                className="control"
+                disabled={page === 0}
+                onClick={() => setPage(page - 1)}
+              >
+                Previous
+              </button>
+              <span className={styles.pageLabel} aria-live="polite">
+                Page {page + 1}
+              </span>
+              <button
+                type="button"
+                className="control"
+                disabled={!alerts.data.meta.has_more}
+                onClick={() => setPage(page + 1)}
+              >
+                Next
+              </button>
+            </nav>
+          </>
+        )}
+      </section>
     </>
   );
 }
