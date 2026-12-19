@@ -98,3 +98,14 @@ deploy/aws/*.tfstate.*
 deploy/aws/*.tfvars
 !deploy/aws/*.tfvars.example
 deploy/aws/crash.log
+
+# graphify knowledge graph — rebuilt whole on every run (graph.json is ~10 MB).
+graphify-out/
+
+# Local agent tooling. These configure one person's assistant, not the project:
+# they carry no build or runtime meaning for anyone cloning the repository.
+.claude/
+CLAUDE.md
+
+# Scratch output from the frontend design review (screenshots, report JSON).
+frontend/.taste-skill/
