@@ -18,7 +18,7 @@ from typing import Any
 from scapy.layers.l2 import ARP, Ether
 
 from sensitivity.case import Case, attack, benign
-from sensitivity.hosts import EDGE_SERVER, WORKSTATION
+from sensitivity.hosts import BACKUP_SERVER, EDGE_SERVER, LOAD_BALANCER, WORKSTATION
 from sensitivity.timing import spread
 
 FAMILY = "arp"
@@ -63,6 +63,54 @@ def cases() -> list[Case]:
             lambda: _announcements(WORKSTATION, "02:00:00:00:00:09", 9, 30.0),
             "Duplicate-address detection and gateway resolution after a lease "
             "renewal: nine ARP packets from one host, nothing poisoned.",
+            FAMILY,
+        ),
+            attack(
+            "arp_spoof_sustained_60",
+            {"ArpSpoofingDetector"},
+            lambda: _announcements(GATEWAY_IP, SPOOFED_MAC, 60, 55.0),
+            "A poisoner refreshing its claim on the gateway once a second so "
+            "the real reply never wins the race. The ceiling case.",
+            FAMILY,
+        ),
+        attack(
+            "arp_spoof_burst_12",
+            {"ArpSpoofingDetector"},
+            lambda: _announcements(GATEWAY_IP, SPOOFED_MAC, 12, 20.0),
+            "A dozen announcements in twenty seconds, between the light and "
+            "heavy cases.",
+            FAMILY,
+        ),
+        benign(
+            "ha_failover_vip_4",
+            lambda: _announcements(GATEWAY_IP, "02:00:5e:00:01:01", 4, 3.0),
+            "A high-availability pair moving a virtual address: the new "
+            "holder announces the same IP from a different MAC, which is "
+            "exactly what a poisoner does. Four announcements, just under "
+            "the shipped threshold — this is the case that sets it.",
+            FAMILY,
+        ),
+        benign(
+            "vm_migration_arp_7",
+            lambda: _announcements(BACKUP_SERVER, "02:00:5e:00:02:07", 7, 8.0),
+            "A live migration announcing the guest's address from its new "
+            "host. Over the shipped threshold, and entirely routine in a "
+            "virtualised estate.",
+            FAMILY,
+        ),
+        benign(
+            "dhcp_renew_announce_3",
+            lambda: _announcements(WORKSTATION, "02:00:5e:00:03:03", 3, 2.0),
+            "A client announcing itself after a lease renewal: a control, "
+            "below every swept threshold.",
+            FAMILY,
+        ),
+        benign(
+            "lb_vip_healthcheck_arp_5",
+            lambda: _announcements(LOAD_BALANCER, "02:00:5e:00:04:05", 5, 30.0),
+            "A load balancer reasserting its virtual address on a timer. "
+            "Sits exactly on the shipped threshold, so it decides whether "
+            "the boundary is inclusive.",
             FAMILY,
         ),
     ]

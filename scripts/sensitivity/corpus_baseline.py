@@ -63,4 +63,34 @@ def cases() -> list[Case]:
             "nothing at all.",
             FAMILY,
         ),
+            attack(
+            "backdoor_port_31337",
+            {"SuspiciousPortDetector"},
+            lambda: _connections(COMPROMISED_HOST, C2_SERVER, 31337, 4, 20.0),
+            "The other classic listener. Present so the detector is shown to "
+            "carry its whole port list rather than one entry of it.",
+            FAMILY,
+        ),
+        attack(
+            "backdoor_port_4445",
+            {"SuspiciousPortDetector"},
+            lambda: _connections(COMPROMISED_HOST, C2_SERVER, 4445, 3, 15.0),
+            "The neighbouring port to the common one — the list has both, "
+            "and an off-by-one in reading it would show up here.",
+            FAMILY,
+        ),
+        benign(
+            "webapp_high_port_8081",
+            lambda: _connections(WORKSTATION, C2_SERVER, 8081, 12, 30.0),
+            "An ordinary application on a high port. A detector matching on "
+            "\"unusual-looking number\" rather than on its list would raise it.",
+            FAMILY,
+        ),
+        benign(
+            "ephemeral_client_traffic",
+            lambda: _connections(WORKSTATION, C2_SERVER, 9200, 8, 25.0),
+            "A search client on its service port: a second control, so the "
+            "benign side of this detector is not a single sample.",
+            FAMILY,
+        ),
     ]

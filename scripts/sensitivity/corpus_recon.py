@@ -1,63 +1,38 @@
 """
-Port-fanout cases: scans, and the benign traffic shaped like a scan.
+Port-fanout cases: the scans.
 
 Data Setup:  Nothing.
 Data Input:  None.
-Data Output: Labelled cases for the two breadth detectors.
+Data Output: Positive cases for the two breadth detectors.
 
-Breadth over destination ports is the measurement, and the difficulty is that
-three ordinary pieces of infrastructure produce it honestly: a load balancer
-probing every service port on a backend, a monitoring agent taking a service
-inventory, and any client opening several connections at once. The negatives
-here are sized to land inside the range the positives occupy, because a corpus
-whose benign cases all score zero cannot show a threshold costing anything.
+The pair of detectors is the point. `TcpPortScanDetector` counts breadth over
+any TCP packet; `SynScanDetector` counts it over half-open probes only. So the
+ACK, FIN, Xmas and NULL scans are positive for the first and *negative* for
+the second: firing there would mean the SYN filter had been weakened.
+
+Duration is varied as deliberately as breadth. A scan of twenty ports over
+four minutes and the same twenty over twenty seconds are different findings,
+and only the first needs a window long enough to hold it.
 """
 
-from typing import Any
-
-from scapy.layers.inet import IP, TCP
-from scapy.layers.l2 import Ether
-
-from sensitivity.case import Case, attack, benign
-from sensitivity.hosts import ATTACKER, EDGE_SERVER, LOAD_BALANCER, MONITOR, WORKSTATION
-from sensitivity.timing import spread
-
-FAMILY = "recon"
-BOTH_SCANS = {"TcpPortScanDetector", "SynScanDetector"}
-
-#: Ports a load balancer or monitoring agent would legitimately probe.
-SERVICE_PORTS = [22, 25, 53, 80, 110, 143, 443, 587, 993, 3306, 5432, 6379, 8080, 8443]
-
-
-def _fanout(src: str, ports: list[int], flags: str, seconds: float) -> list[Any]:
-    """
-    One source touching a list of destination ports on one host.
-
-    Args:
-        src:     Source address.
-        ports:   Destination ports, one packet each.
-        flags:   TCP flag string — "S" for a half-open probe, "A" for an ACK scan.
-        seconds: Span the burst occupies.
-
-    Returns:
-        Stamped packets.
-    """
-    return spread(
-        [
-            Ether() / IP(src=src, dst=EDGE_SERVER) / TCP(dport=port, flags=flags)
-            for port in ports
-        ],
-        seconds,
-    )
+from sensitivity.benign_recon import cases as benign_cases
+from sensitivity.case import Case, attack
+from sensitivity.hosts import ATTACKER
+from sensitivity.traffic_recon import BOTH_SCANS, FAMILY, fanout
 
 
 def cases() -> list[Case]:
     """Return every port-fanout case, positive and negative."""
+    return attacks() + benign_cases()
+
+
+def attacks() -> list[Case]:
+    """Return every recon case a detector should fire on."""
     return [
         attack(
             "scan_stealth_12ports",
             BOTH_SCANS,
-            lambda: _fanout(ATTACKER, list(range(1000, 1012)), "S", 120.0),
+            lambda: fanout(ATTACKER, list(range(1000, 1012)), "S", 120.0),
             "Low-and-slow scan: twelve ports over two minutes, which any "
             "window shorter than the scan cannot accumulate.",
             FAMILY,
@@ -65,45 +40,82 @@ def cases() -> list[Case]:
         attack(
             "scan_moderate_25ports",
             BOTH_SCANS,
-            lambda: _fanout(ATTACKER, list(range(1000, 1025)), "S", 20.0),
+            lambda: fanout(ATTACKER, list(range(1000, 1025)), "S", 20.0),
             "An unhurried scan at a rate a default configuration should catch.",
             FAMILY,
         ),
         attack(
             "scan_aggressive_60ports",
             BOTH_SCANS,
-            lambda: _fanout(ATTACKER, list(range(1000, 1060)), "S", 3.0),
+            lambda: fanout(ATTACKER, list(range(1000, 1060)), "S", 3.0),
             "A loud scan: sixty ports in three seconds.",
             FAMILY,
         ),
         attack(
             "scan_ack_25ports",
             {"TcpPortScanDetector"},
-            lambda: _fanout(ATTACKER, list(range(1000, 1025)), "A", 15.0),
+            lambda: fanout(ATTACKER, list(range(1000, 1025)), "A", 15.0),
             "An ACK scan maps firewall rules without a handshake. Breadth "
             "sees it; the SYN detector correctly does not, and firing there "
             "would mean the SYN filter had been weakened.",
             FAMILY,
         ),
-        benign(
-            "lb_backend_probe_10ports",
-            lambda: _fanout(LOAD_BALANCER, SERVICE_PORTS[:10], "S", 30.0),
-            "A load balancer health-checking ten services on one backend. "
-            "Indistinguishable from a scan by breadth alone.",
+        attack(
+            "scan_fin_30ports",
+            {"TcpPortScanDetector"},
+            lambda: fanout(ATTACKER, list(range(2000, 2030)), "F", 18.0),
+            "A FIN scan: no handshake, so a closed port answers RST and an "
+            "open one stays silent. Breadth sees it; the SYN detector must "
+            "not, for the same reason it must not see the ACK scan.",
             FAMILY,
         ),
-        benign(
-            "service_inventory_14ports",
-            lambda: _fanout(MONITOR, SERVICE_PORTS, "S", 90.0),
-            "A monitoring agent taking a service inventory — the widest "
-            "honest fanout in the corpus, and the case that decides how low "
-            "the port-scan threshold can go.",
+        attack(
+            "scan_xmas_30ports",
+            {"TcpPortScanDetector"},
+            lambda: fanout(ATTACKER, list(range(2000, 2030)), "FPU", 18.0),
+            "An Xmas scan — FIN, PSH and URG set together. A flag combination "
+            "no stack produces in ordinary traffic, and still not a SYN.",
             FAMILY,
         ),
-        benign(
-            "browser_session_4ports",
-            lambda: _fanout(WORKSTATION, [80, 443, 8080, 8443], "S", 6.0),
-            "A control: ordinary client behaviour, well below every threshold.",
+        attack(
+            "scan_null_30ports",
+            {"TcpPortScanDetector"},
+            lambda: fanout(ATTACKER, list(range(2000, 2030)), "", 18.0),
+            "A NULL scan: no flags at all. The third of the stealth trio, "
+            "present so breadth is shown to carry all of them and the SYN "
+            "filter is shown to carry none.",
+            FAMILY,
+        ),
+        attack(
+            "scan_slow_20ports_240s",
+            BOTH_SCANS,
+            lambda: fanout(ATTACKER, list(range(3000, 3020)), "S", 240.0),
+            "Twenty ports over four minutes. Detectable only once the window "
+            "is long enough to hold the whole scan, so this is the case that "
+            "separates the window axis from the threshold axis.",
+            FAMILY,
+        ),
+        attack(
+            "scan_wide_120ports",
+            BOTH_SCANS,
+            lambda: fanout(ATTACKER, list(range(1000, 1120)), "S", 6.0),
+            "A full service-range sweep: the ceiling case, so a threshold "
+            "raised past the aggressive scan can still be shown to catch "
+            "something.",
+            FAMILY,
+        ),
+        attack(
+            "scan_randomised_45ports",
+            BOTH_SCANS,
+            lambda: fanout(
+                ATTACKER,
+                [1024 + (index * 2731) % 64000 for index in range(45)],
+                "S",
+                25.0,
+            ),
+            "Ports visited out of order rather than ascending. Breadth is "
+            "order-free, so this must score the same as a sequential scan — "
+            "if it does not, the detector is keying on adjacency by accident.",
             FAMILY,
         ),
     ]

@@ -1,104 +1,60 @@
 """
-Volumetric cases: floods, and the busy hosts that look like victims of one.
+Volumetric cases: the floods themselves.
 
 Data Setup:  Nothing.
 Data Input:  None.
-Data Output: Labelled cases for the three flood detectors.
+Data Output: Positive cases for the three flood detectors.
 
 The flood detectors key on the *destination*, for the reason `counting` gives:
 a flood is usually distributed, so no single source tally ever crosses a
-threshold. The cost of that choice is the negatives below. A web server
-accepting three hundred connections in ten seconds and a SYN flood aimed at it
-produce the same per-destination count, and nothing in the packet header
-separates them — which is why the busy-server case is the one that sets the
-floor on how low the SYN threshold can usefully go.
+threshold. The cost of that choice is in `benign_floods`, where a web server
+accepting three hundred connections and a SYN flood aimed at it produce the
+same per-destination count.
+
+Each detector gets a light case just over the shipped threshold, a moderate
+one at the volume it targets, and a ceiling case, so a threshold raised past
+the moderate flood can still be shown to catch something.
 """
 
-from typing import Any
-
-from scapy.layers.inet import ICMP, IP, TCP, UDP
-from scapy.layers.l2 import Ether
-
-from sensitivity.case import Case, attack, benign
-from sensitivity.hosts import (
-    EDGE_SERVER,
-    EPHEMERAL_BASE,
-    MONITOR,
-    WORKSTATION,
-    client_range,
-)
-from sensitivity.timing import spread
-
-FAMILY = "flood"
-
-#: A port carrying no application protocol the parser recognises, so the UDP
-#: cases are scored by the UDP flood detector alone.
-OPAQUE_UDP_PORT = 9999
-
-
-def _syn_burst(count: int, seconds: float, dst_port: int = 80) -> list[Any]:
-    """Many distinct sources opening one connection each to one destination."""
-    clients = client_range(count)
-    return spread(
-        [
-            Ether()
-            / IP(src=client, dst=EDGE_SERVER)
-            / TCP(sport=EPHEMERAL_BASE + index, dport=dst_port, flags="S")
-            for index, client in enumerate(clients)
-        ],
-        seconds,
-    )
-
-
-def _udp_burst(src: str, count: int, seconds: float) -> list[Any]:
-    """One source pushing datagrams at one destination."""
-    return spread(
-        [
-            Ether()
-            / IP(src=src, dst=EDGE_SERVER)
-            / UDP(sport=EPHEMERAL_BASE + index, dport=OPAQUE_UDP_PORT)
-            for index in range(count)
-        ],
-        seconds,
-    )
-
-
-def _icmp_burst(src: str, count: int, seconds: float) -> list[Any]:
-    """Echo requests from one source to one destination."""
-    return spread(
-        [Ether() / IP(src=src, dst=EDGE_SERVER) / ICMP() for _ in range(count)],
-        seconds,
-    )
+from sensitivity.benign_floods import cases as benign_cases
+from sensitivity.case import Case, attack
+from sensitivity.hosts import client_range
+from sensitivity.traffic_floods import FAMILY, icmp_burst, syn_burst, udp_burst
 
 
 def cases() -> list[Case]:
     """Return every volumetric case, positive and negative."""
+    return attacks() + benign_cases()
+
+
+def attacks() -> list[Case]:
+    """Return every floods case a detector should fire on."""
     return [
         attack(
             "syn_flood_moderate",
             {"SynFloodDetector"},
-            lambda: _syn_burst(150, 3.0),
+            lambda: syn_burst(150, 3.0),
             "A modest SYN flood, at the volume the shipped threshold targets.",
             FAMILY,
         ),
         attack(
             "syn_flood_heavy",
             {"SynFloodDetector"},
-            lambda: _syn_burst(700, 2.0),
+            lambda: syn_burst(700, 2.0),
             "A flood no threshold in the sweep should miss.",
             FAMILY,
         ),
         attack(
             "udp_flood_moderate",
             {"UdpFloodDetector"},
-            lambda: _udp_burst(client_range(1)[0], 250, 3.0),
+            lambda: udp_burst(client_range(1)[0], 250, 3.0),
             "A single-source UDP flood at the shipped threshold's volume.",
             FAMILY,
         ),
         attack(
             "udp_flood_heavy",
             {"UdpFloodDetector"},
-            lambda: _udp_burst(client_range(1)[0], 900, 2.0),
+            lambda: udp_burst(client_range(1)[0], 900, 2.0),
             "A saturating UDP flood: the ceiling case, present so a threshold "
             "raised past the moderate flood can still be shown to catch something.",
             FAMILY,
@@ -106,43 +62,67 @@ def cases() -> list[Case]:
         attack(
             "icmp_flood_moderate",
             {"IcmpFloodDetector"},
-            lambda: _icmp_burst(client_range(1)[0], 60, 3.0),
+            lambda: icmp_burst(client_range(1)[0], 60, 3.0),
             "A ping flood just over the shipped threshold.",
             FAMILY,
         ),
         attack(
             "icmp_flood_heavy",
             {"IcmpFloodDetector"},
-            lambda: _icmp_burst(client_range(1)[0], 300, 2.0),
+            lambda: icmp_burst(client_range(1)[0], 300, 2.0),
             "A ping flood an order of magnitude over it.",
             FAMILY,
         ),
-        benign(
-            "busy_web_server_300",
-            lambda: _syn_burst(300, 10.0, dst_port=443),
-            "Three hundred real clients connecting to one web server. Per "
-            "destination this is identical to a distributed SYN flood, and it "
-            "is what sets the floor under the SYN threshold.",
+        attack(
+            "syn_flood_light",
+            {"SynFloodDetector"},
+            lambda: syn_burst(55, 1.0),
+            "A flood only just over the shipped threshold. The case that "
+            "shows what the top of the range costs: every threshold above "
+            "60 misses it, and the busy web server is the reason one might "
+            "be tempted to go there.",
             FAMILY,
         ),
-        benign(
-            "voip_stream_400",
-            lambda: _udp_burst(WORKSTATION, 400, 10.0),
-            "An RTP media stream: sustained single-source UDP, at a rate no "
-            "control-plane protocol reaches.",
+        attack(
+            "syn_flood_sustained_slow",
+            {"SynFloodDetector"},
+            lambda: syn_burst(240, 12.0),
+            "Twenty connections a second held for twelve seconds — under "
+            "the threshold in any one-second window and far over it in a "
+            "ten-second one. A flood the window axis decides, not the "
+            "threshold axis.",
             FAMILY,
         ),
-        benign(
-            "availability_ping_90",
-            lambda: _icmp_burst(MONITOR, 90, 90.0),
-            "A monitoring host pinging a server once a second. Low rate, high "
-            "total — so a long window sees a flood where a short one does not.",
+        attack(
+            "udp_flood_light",
+            {"UdpFloodDetector"},
+            lambda: udp_burst(client_range(1)[0], 95, 1.0),
+            "A UDP flood between the VoIP stream's peak and the moderate "
+            "flood, inside the range the sweep deliberately samples finely.",
             FAMILY,
         ),
-        benign(
-            "traceroute_burst_30",
-            lambda: _icmp_burst(WORKSTATION, 30, 3.0),
-            "A traceroute: a short, sharp ICMP burst with a benign cause.",
+        attack(
+            "udp_amplification_reflected",
+            {"UdpFloodDetector"},
+            lambda: udp_burst(client_range(1)[0], 400, 2.5),
+            "Reflected amplification: large responses arriving from one "
+            "resolver at a victim that never asked. Volumetrically a flood, "
+            "and sourced from infrastructure rather than an attacker.",
+            FAMILY,
+        ),
+        attack(
+            "icmp_flood_light",
+            {"IcmpFloodDetector"},
+            lambda: icmp_burst(client_range(1)[0], 26, 1.0),
+            "A ping flood a few packets over the shipped threshold, where "
+            "the monitoring sweep below sits a few packets under it.",
+            FAMILY,
+        ),
+        attack(
+            "icmp_smurf_amplified",
+            {"IcmpFloodDetector"},
+            lambda: icmp_burst(client_range(1)[0], 500, 2.0),
+            "A smurf-style amplified echo flood: the ICMP ceiling case.",
             FAMILY,
         ),
     ]
