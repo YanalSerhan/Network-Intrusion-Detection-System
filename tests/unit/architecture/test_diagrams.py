@@ -45,6 +45,18 @@ def _rendered(source: Path) -> Path:
     return IMAGES / f"{source.stem}.svg"
 
 
+def _normalised(source: Path) -> bytes:
+    """
+    Return the source's bytes with its newlines normalised.
+
+    The repository checks out LF (`.gitattributes`), but a script or an editor
+    on Windows can still leave CRLF in the working tree. Hashing raw bytes
+    would then stamp a digest only that machine reproduces: green there, red in
+    CI, over a file nobody changed.
+    """
+    return source.read_text(encoding="utf-8").replace("\r\n", "\n").encode("utf-8")
+
+
 @pytest.mark.parametrize("source", _diagrams(), ids=_identifier)
 def test_every_diagram_source_has_been_rendered(source: Path) -> None:
     """A source with no picture means the README points at nothing."""
@@ -60,7 +72,7 @@ def test_every_rendered_diagram_matches_its_source(source: Path) -> None:
     stamped = STAMP.search(image.read_text(encoding="utf-8"))
     assert stamped, f"{image.name} carries no source stamp — was it written by hand?"
 
-    expected = sha256(source.read_bytes()).hexdigest()
+    expected = sha256(_normalised(source)).hexdigest()
     assert stamped.group(1) == expected, (
         f"{image.name} was rendered from an older {source.name}. "
         f"Run `node scripts/render_diagrams.mjs` and commit the result."

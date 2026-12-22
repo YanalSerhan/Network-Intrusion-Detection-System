@@ -100,7 +100,12 @@ function markdownFiles() {
  * anything still catches an edited diagram whose SVG was not regenerated.
  */
 function stamp(source, svg) {
-  const digest = createHash("sha256").update(readFileSync(source)).digest("hex");
+  // Newlines are normalised first. The repository checks out LF
+  // (.gitattributes), but an editor or a script on Windows can leave CRLF in
+  // the working tree, and hashing raw bytes then stamps a digest that only
+  // that machine reproduces — green locally, red in CI, for no real change.
+  const text = readFileSync(source, "utf8").replace(/\r\n/g, "\n");
+  const digest = createHash("sha256").update(text, "utf8").digest("hex");
   const body = readFileSync(svg, "utf8").replace(/\n<!-- source-sha256: [0-9a-f]{64} -->\n?$/, "");
   writeFileSync(svg, `${body}\n<!-- source-sha256: ${digest} -->\n`);
   return digest;
