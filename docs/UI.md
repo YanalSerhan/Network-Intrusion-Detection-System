@@ -16,10 +16,11 @@ design in [ADR 8](PLAN.md#adr-8-websocket-live-feed-polled-server-side).
 
 ## What it looks like
 
-Screenshots of a live instance, taken against a database seeded by replaying
-the sample captures. Regenerate them with:
+Screenshots of a live instance, taken against a seeded database. Regenerate
+them with:
 
 ```bash
+uv run python scripts/seed_demo_database.py     # ~160 alerts, a few dozen sources
 cd frontend && npm run build
 uv run network-defender api &
 BASE=http://127.0.0.1:8000 ALERT=<alert-uuid> node frontend/shots.mjs
@@ -28,6 +29,30 @@ BASE=http://127.0.0.1:8000 ALERT=<alert-uuid> node frontend/shots.mjs
 The capture script is committed for a reason: a screenshot nobody can
 reproduce goes stale the first time the UI changes, and nobody notices,
 because a stale screenshot still looks plausible.
+
+### Why the seeder exists
+
+Replaying the thirteen sample captures raises fourteen alerts, which is enough
+to prove the pipeline works and shows nothing about this interface. Severity
+ranking, the search and severity filters, the phone reflow and the live feed's
+hundred-alert ceiling all read as decoration on a list that fits on one
+screen — and a screenshot of fourteen rows cannot show whether the ranking
+helps or the filter is reachable.
+
+`scripts/seed_demo_database.py` re-stamps the sensitivity corpus's 56 attack
+cases onto different hosts and replays each copy through the ordinary
+pipeline, so the console fills with around 160 findings from a few dozen
+sources. It invents no traffic: every capture is a corpus case that a detector
+is labelled to fire on, moved to another address and another hour. It appends
+rather than clearing, because deciding an operator's alert history is
+disposable is not a seeding script's call — so start from an empty database if
+you want exactly one run's worth.
+
+The two constraints that make it work are documented where they live, in
+`scripts/demo/hosts.py` and `scripts/demo/clock.py`: every capture in a batch
+needs a distinct source, or the detectors report one episode instead of
+twenty-four, and the batches need spacing on the capture clock, or the windows
+never expire and a repeated source never reports again.
 
 ### Overview
 
