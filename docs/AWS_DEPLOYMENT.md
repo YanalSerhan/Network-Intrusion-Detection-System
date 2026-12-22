@@ -12,6 +12,10 @@ Terraform is in [`deploy/aws/`](../deploy/aws); the deploy workflow is
 > is `terraform plan` against your account, which reports exactly what it would
 > create before it creates anything. Treat the first `plan` as the test.
 
+[ARCHITECTURE.md](ARCHITECTURE.md#deployment) draws both phases together in
+one picture; the two diagrams below are the same thing split along the line
+this document is organised by, so you can read either phase on its own.
+
 ## What it stands up
 
 ```mermaid

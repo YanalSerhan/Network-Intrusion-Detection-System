@@ -21,6 +21,16 @@ Its detection quality is not asserted but measured three ways: against a
 labelled corpus, against an independent IDS (Suricata), and against a day of
 real captured traffic — see [Before you rely on it](#before-you-rely-on-it).
 
+![The deployed system: GitHub Actions deploying to an AWS VPC, a workload instance mirrored to a sensor instance that decapsulates VXLAN and runs the detection pipeline, and a Fargate API serving the dashboard from the same database the sensor writes to](docs/images/deployed-system.svg)
+
+That is the whole system in one picture: packets reach the sensor by VPC
+Traffic Mirroring, alerts land in RDS, and the API reads the same rows the
+sensor wrote. The diagram is generated from
+[`docs/diagrams/deployed-system.mmd`](docs/diagrams/deployed-system.mmd) and a
+test fails if the picture stops matching its source. The pipeline inside that
+one sensor box is drawn stage by stage in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ![The dashboard overview](docs/images/dashboard-overview.png)
 
 The overview leads with what needs attention — critical and high alerts ranked

@@ -1,0 +1,15 @@
+{
+  "theme": "neutral",
+  "themeVariables": {
+    "fontFamily": "ui-sans-serif, system-ui, Segoe UI, Helvetica, Arial, sans-serif",
+    "fontSize": "15px"
+  },
+  "flowchart": {
+    "curve": "basis",
+    "nodeSpacing": 35,
+    "rankSpacing": 45,
+    "padding": 12,
+    "wrappingWidth": 230,
+    "useMaxWidth": true
+  }
+}

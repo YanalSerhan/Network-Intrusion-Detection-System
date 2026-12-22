@@ -5,9 +5,11 @@ Milestone 0 and kept as a record of what was intended; where the two differ,
 this file is the one that matches the code, and the differences are called out
 below rather than quietly reconciled.
 
-Every diagram here renders — they are checked with `mermaid-cli`, because a
-diagram that fails to parse is an error box on GitHub and nobody notices from
-the source.
+Every diagram here renders, and that is enforced rather than remembered:
+`node scripts/render_diagrams.mjs` renders every fenced mermaid block in this
+repository's documentation and fails on the first one that will not parse. A
+diagram that fails to parse is an error box on GitHub, and nobody reads a
+document's source to find out whether its picture arrived.
 
 ## Two rules the whole design rests on
 
@@ -178,6 +180,43 @@ follows from them.
 
 ## Deployment
 
+The deployed system in one picture — the deployment path, the AWS network, the
+live-detection path, and the two readers of the database:
+
+![The deployed system: GitHub Actions deploying to an AWS VPC, a workload instance mirrored to a sensor instance that decapsulates VXLAN and runs the detection pipeline, and a Fargate API serving the dashboard from the same database the sensor writes to](images/deployed-system.svg)
+
+Three paths meet in it, and each is the answer to a question a reviewer asks:
+
+- **How does code get there?** A push to `main` runs the deploy workflow, which
+  assumes an IAM role through OIDC — there are no AWS keys in the repository —
+  pushes the image to ECR and registers a task definition pinned to that tag,
+  which the Fargate task then pulls. The sensor is not deployed by the workflow
+  at all; it pulls `:latest` when it boots, which is why the workflow publishes
+  that tag as well as the pinned one.
+- **How do packets get there?** A VPC Traffic Mirror session copies every
+  packet in and out of the workload's ENI to the sensor's ENI, wrapped in
+  VXLAN. The sensor's `vxlan0` interface decapsulates them and the
+  container captures on that, which is the only reason a passive sniffer can
+  work in a VPC at all — there is no tap or SPAN port to attach to.
+- **How does an alert reach an analyst?** The sensor writes to RDS; the Fargate
+  task reads the same rows and serves them over REST, a WebSocket and the
+  bundled dashboard. The two never talk to each other, which is what lets
+  either restart without the other noticing.
+
+The sensor's pipeline is one box there on purpose: that picture answers *where
+things run*, and the stages inside it are drawn above, under
+[Level 2](#level-2--containers). The database's security group admits the
+service and, when Phase 2 is on, the sensor — and nothing else, never the
+internet.
+
+The picture is generated from
+[`diagrams/deployed-system.mmd`](diagrams/deployed-system.mmd) by `node
+scripts/render_diagrams.mjs`, which stamps the source's digest into the SVG;
+`tests/unit/architecture/test_diagrams.py` fails if the two drift apart. Edit
+the `.mmd`, never the SVG.
+
+### Locally, with Docker Compose
+
 ```mermaid
 graph TD
     subgraph host["Monitored host or tap"]
@@ -197,9 +236,9 @@ graph TD
 
 Only the sensor is privileged, and only the sensor makes outbound calls. The
 API container needs neither, which means the internet-facing surface is the
-one with the fewest capabilities. **Milestone 17 has not been implemented, so
-no Dockerfile or Compose file exists yet** — this is the topology those files
-should express, not a description of shipped artefacts.
+one with the fewest capabilities. The `Dockerfile`, `docker-compose.yml` and
+the production overlay express exactly this topology; what each container does
+and does not get is in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Where this differs from PLAN.md
 

@@ -1,0 +1,49 @@
+%% The deployed system in one picture: how code reaches AWS, how packets reach
+%% the sensor, and who reads the database it writes to. Rendered to
+%% docs/images/deployed-system.svg by `node scripts/render_diagrams.mjs` —
+%% edit this file, never the SVG. The sensor's own pipeline is one box here on
+%% purpose: this picture is about where things run, and the stages are drawn
+%% properly in ARCHITECTURE.md.
+flowchart TB
+    Analyst(["SOC analyst"]):::outside
+    Attacker(["Attacker<br/>or nmap, from the workload"]):::outside
+    GHA["GitHub Actions — on push to main<br/>build · test · push image · deploy"]:::outside
+
+    subgraph aws["AWS account — VPC 10.20.0.0/16, two public subnets across two AZs"]
+
+        subgraph detect["Phase 2 — live detection · enable_phase2 = true"]
+            WL["Workload EC2<br/>web server + nmap<br/>reached over SSM, no SSH keys"]
+            MIRROR{{"VPC Traffic Mirror session<br/>source: workload ENI<br/>target: sensor ENI<br/>filter: everything, both directions"}}
+            VX["Sensor EC2 — vxlan0<br/>decapsulates VXLAN<br/>UDP 4789 · VNI 100 by default"]
+            PIPE["sensor container — NET_RAW + NET_ADMIN only<br/>capture → parser → 13 detectors + YAML rules → alerts<br/>dedupe · confidence · MITRE mapping"]
+
+            WL -->|"every packet<br/>in and out"| MIRROR
+            MIRROR -->|"VXLAN-<br/>encapsulated<br/>copy"| VX
+            VX --> PIPE
+        end
+
+        subgraph query["Phase 1 — query surface"]
+            ALB["Application Load Balancer<br/>health check: /api/v1/health/live"]
+            API["ECS Fargate task<br/>FastAPI · WebSocket · React dashboard"]
+            ALB --> API
+        end
+
+        ECR[("ECR<br/>container images")]
+        SM["Secrets Manager<br/>database password · API key"]
+        CW["CloudWatch Logs"]
+        DB[("RDS PostgreSQL<br/>reachable from the service<br/>and the sensor only")]
+
+        PIPE -->|"writes alerts"| DB
+        API -->|"reads alerts<br/>rules, statistics"| DB
+        SM -->|"injected at<br/>task start"| API
+        API --> CW
+    end
+
+    Attacker -->|"scans · floods<br/>brute force"| WL
+    Analyst -->|"HTTP, port 80"| ALB
+    GHA -->|"assume role<br/>via OIDC, no<br/>stored keys"| ECR
+    GHA -->|"register task<br/>definition"| API
+    ECR -.->|"the pinned tag,<br/>pulled by the task"| API
+    ECR -.->|":latest, pulled<br/>at sensor boot"| VX
+
+    classDef outside fill:#ffffff,stroke:#8a8a8a,stroke-width:1px,stroke-dasharray:5 4
