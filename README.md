@@ -49,18 +49,29 @@ sample captures, so they cannot quietly drift from the code.
 - **Threat intelligence enrichment** — reputation, geolocation and RDAP —
   behind a gatekeeper that owns every rate limit, queue and circuit breaker.
 - **A REST API and a React dashboard**, with a live WebSocket feed.
-- **Measured detection quality.** A 49-case labelled corpus, a 791-point
-  parameter sweep, and the recommendations that came out of it:
-  [docs/DETECTION_TUNING.md](docs/DETECTION_TUNING.md).
+- **Measured detection quality.** A 110-case labelled corpus, a 791-point
+  parameter sweep, published precision, recall, latency, throughput and
+  resource figures: [docs/RESULTS.md](docs/RESULTS.md), with the tuning
+  recommendations in [docs/DETECTION_TUNING.md](docs/DETECTION_TUNING.md).
 
 ## Before you rely on it
 
 This is a working system whose coverage is measured rather than asserted.
-Across 791 grid points on a 49-case labelled corpus:
+Across 791 grid points on a 110-case labelled corpus — 56 attacks and 54 benign
+cases deliberately shaped to overlap them:
 
-> **Mean recall is 0.74.** Five of the twelve tunable detectors catch the loud
-> version of their own attack and miss the quiet one, and for five of them no
-> threshold separates the attack from benign traffic that looks like it.
+> **Mean recall is 0.78 and mean precision 0.81**, at a per-case
+> false-positive rate of 0.009. Eight of the twelve tunable detectors catch the
+> loud version of their own attack and miss the quiet one, and for **nine** of
+> them no threshold separates the attack from benign traffic that looks like
+> it — a game client out-rates a UDP flood, a deployment run reaches more hosts
+> than a lateral sweep, and a metrics agent is as regular as any beacon.
+
+Two of the misses are not threshold choices but blind spots: a hex-encoded DNS
+tunnel cannot exceed the entropy test at any threshold, and a password spray
+against a JSON session endpoint matches none of the paths the HTTP detector
+counts. Both are kept in the corpus as positive cases so recall pays for them.
+[docs/RESULTS.md](docs/RESULTS.md) is the full table.
 
 Until Milestone 21 that figure was 0.41 with five detectors at 0.00, because
 no detector read the `time_window_seconds` its own configuration declared —
@@ -260,7 +271,7 @@ a bad value fails fast and names itself. See
 | **Start here** | [Example attacks](docs/EXAMPLE_ATTACKS.md) · [How detections work](docs/DETECTORS.md) · [Dashboard](docs/UI.md) |
 | **Running it** | [Deployment](docs/DEPLOYMENT.md) · [AWS deployment](docs/AWS_DEPLOYMENT.md) · [Configuration](docs/CONFIGURATION.md) · [REST API](docs/API.md) · [Observability](docs/OBSERVABILITY.md) · [Credentials](docs/CREDENTIALS.md) |
 | **Understanding it** | [Architecture](docs/ARCHITECTURE.md) · [Alert system](docs/ALERT_SYSTEM.md) · [Threat intel](docs/THREAT_INTEL.md) · [Rule schema](docs/RULE_SCHEMA.md) |
-| **Judging it** | [Quality (ISO 25010)](docs/QUALITY.md) · [Threat model](docs/THREAT_MODEL.md) · [Building blocks](docs/BUILDING_BLOCKS.md) · [Detection tuning](docs/DETECTION_TUNING.md) · [Sensitivity method](docs/SENSITIVITY_ANALYSIS.md) · [Cross-validation vs Suricata](docs/CROSS_VALIDATION.md) · [Real-traffic evaluation](docs/REAL_TRAFFIC_EVALUATION.md) · [Roadmap and limitations](docs/ROADMAP.md) |
+| **Judging it** | [Results](docs/RESULTS.md) · [Quality (ISO 25010)](docs/QUALITY.md) · [Threat model](docs/THREAT_MODEL.md) · [Building blocks](docs/BUILDING_BLOCKS.md) · [Detection tuning](docs/DETECTION_TUNING.md) · [Sensitivity method](docs/SENSITIVITY_ANALYSIS.md) · [Cross-validation vs Suricata](docs/CROSS_VALIDATION.md) · [Real-traffic evaluation](docs/REAL_TRAFFIC_EVALUATION.md) · [Roadmap and limitations](docs/ROADMAP.md) |
 | **Working on it** | [Contributing](CONTRIBUTING.md) · [Developer guide](docs/DEVELOPER_GUIDE.md) · [Testing](docs/TESTING.md) · [Conventions](docs/CONVENTIONS.md) |
 | **Extending it** | [Writing a detector, provider or channel](docs/EXTENDING.md) · [Rule schema](docs/RULE_SCHEMA.md) · [Changelog](CHANGELOG.md) |
 | **History** | [PLAN](docs/PLAN.md) · [PRD](docs/PRD.md) · [Code review](docs/CODE_REVIEW.md) · [TODO](docs/TODO.md) |

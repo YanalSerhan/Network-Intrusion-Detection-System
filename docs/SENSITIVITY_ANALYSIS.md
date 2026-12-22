@@ -38,7 +38,7 @@ chart beside a detector that fired constantly and was always wrong.
 
 ## The corpus
 
-`scripts/sensitivity/corpus_*.py`, 49 cases. Each case is one host behaving
+`scripts/sensitivity/corpus_*.py`, 110 cases. Each case is one host behaving
 one way for a bounded period.
 
 **Attacks appear at several intensities.** A scan of twelve ports over two

@@ -29,7 +29,7 @@ just means the piece can no longer be lifted out on its own.
 
 - **`detectors` depends on `constants`, `parser` and `shared`, and nothing
   else.** No database, no services, no SDK. This is why
-  `scripts/sensitivity/` can replay a 49-case corpus through real detectors
+  `scripts/sensitivity/` can replay a 110-case corpus through real detectors
   with no infrastructure at all, and why the sensitivity analysis exists. The
   first detector that reaches for an alert repository would end that quietly,
   so a test says so out loud.

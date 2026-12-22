@@ -38,14 +38,20 @@ non-goals — blocking, TLS interception, host agents — are absent by decision
 and recorded as such in [ROADMAP.md](ROADMAP.md).
 
 **Correctness.** This is the characteristic with the most evidence and the
-least comfortable answer. Against a 49-case labelled corpus, mean recall
-across the twelve tunable detectors is **0.74**, up from 0.41 before Milestone
-21 fixed the window implementation. Five detectors catch the loud version of
-their attack and miss the subtle one. For five, benign and malicious ranges
-overlap and *no* threshold separates them — the full accounting is in
+least comfortable answer. Against a 110-case labelled corpus, mean recall
+across the twelve tunable detectors is **0.78**, at a mean precision of 0.81
+and a per-case false-positive rate of 0.009. Eight detectors catch the loud
+version of their attack and miss the subtle one. For **nine**, benign and
+malicious ranges overlap and *no* threshold separates them — the full
+accounting is in [RESULTS.md](RESULTS.md) and
 [DETECTION_TUNING.md](DETECTION_TUNING.md) §4.
 
-The measurement itself is the strongest claim here: a system that says 0.74 is
+That the unseparable count went from five to nine is the corpus getting
+harder, not the detectors getting worse: the benign cases added in Milestone 29
+were sized to land inside the range the attacks occupy, because benign cases
+that all score zero cannot show a threshold costing anything.
+
+The measurement itself is the strongest claim here: a system that says 0.78 is
 worth more than one that says nothing, and the corpus is half benign traffic
 deliberately shaped like an attack, so precision is not 1.0 by construction.
 

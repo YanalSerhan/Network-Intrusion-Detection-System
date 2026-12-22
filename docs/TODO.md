@@ -598,13 +598,22 @@ performance suite's latency and throughput budgets, the threat-intel circuit
 breaker, the C4 diagrams); the work here is to measure what is missing,
 consolidate, and present it well.
 
-**1. Measurable detection results — a published results table**
+**1. Measurable detection results — a published results table** — done, in
+[RESULTS.md](RESULTS.md).
 
-- [ ] Consolidate per-detector precision, recall and false-positive rate from the sensitivity sweep into one headline results table (the raw CSV is in `research/`; this is the digest a reader actually sees)
-- [ ] Publish the per-packet detection latency (p95/p99) the performance suite already measures as reported figures, not only as test floors
-- [ ] Publish sustained throughput (packets/sec) through capture → parse → detect from the throughput suite
-- [ ] Measure and report CPU and memory consumption under a representative load (not currently captured — add a lightweight benchmark)
-- [ ] Gather it into a single results section in the docs, stating the corpus and method so the numbers are honest and reproducible
+- [x] Consolidate per-detector precision, recall and false-positive rate from the sensitivity sweep into one headline results table (`scripts/run_results_digest.py` → `research/detection_results.csv`; published as the table in `RESULTS.md`, and covering `SuspiciousPortDetector`, which has no threshold axis and was therefore absent from the sweep)
+- [x] Publish the per-packet detection latency (p95/p99) the performance suite already measures as reported figures, not only as test floors
+- [x] Publish sustained throughput (packets/sec) through capture → parse → detect from the throughput suite — reported per stage, which showed parsing to be the bottleneck by nearly an order of magnitude
+- [x] Measure and report CPU and memory consumption under a representative load — added `scripts/run_performance_benchmark.py` and `scripts/perf/`; resident growth over a run is the figure that matters for a long-lived sensor, and it is 0.11 MiB
+- [x] Gather it into a single results section in the docs, stating the corpus and method so the numbers are honest and reproducible — including which figures reproduce to the byte and which are a timing on one machine
+
+Done alongside it, because the table was not worth publishing over the corpus
+that existed:
+
+- [x] Grow the labelled corpus from 49 cases to **110** (56 attack, 54 benign), so every detector has 3–10 positive samples instead of 1–4 and the benign cases land inside the range the attacks occupy
+- [x] Record the two detection blind spots the new cases exposed — hex-encoded DNS tunnelling cannot exceed the entropy threshold at any setting, and a password spray against a JSON session endpoint matches none of the HTTP detector's path markers — as positive cases, so recall pays for them
+- [x] Correct `UNSEPARABLE_BY_THRESHOLD` from five detectors to the nine the data shows, move it to `scripts/sensitivity/overlaps.py`, and add `tests/unit/sensitivity/test_overlaps.py` so prose about numbers cannot drift from them again
+- [x] Seed a demonstration database past a hundred alerts (`scripts/seed_demo_database.py`, ~160 from a few dozen sources), since fourteen rows cannot show what the dashboard is for
 
 **2. Demonstrate resilience — behaviour under failure**
 
