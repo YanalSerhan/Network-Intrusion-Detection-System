@@ -5,9 +5,12 @@ what the defaults are. The method is in
 [SENSITIVITY_ANALYSIS.md](SENSITIVITY_ANALYSIS.md), the working in
 `notebooks/detection_analysis.ipynb`, and the raw numbers in `research/`.
 
-Every figure below is measured against a 49-case labelled corpus, half of it
-benign traffic deliberately shaped like an attack. That is a small corpus and
-a synthetic one, and the last section says what follows from that.
+Every figure below is measured against a 110-case labelled corpus — 56
+attacks and 54 benign cases deliberately shaped like one. That is still a
+synthetic corpus, and the last section says what follows from that. The
+headline table, with latency, throughput and resource figures beside it, is in
+[RESULTS.md](RESULTS.md); this document is the reasoning behind the numbers
+rather than the numbers themselves.
 
 ## The short version
 
@@ -171,21 +174,47 @@ by not looking.
 
 ## 4. Detectors no threshold can fix
 
-For five detectors the benign and malicious ranges *overlap* at the detector's
-own window: the largest benign case scores above the smallest attack, so every
-threshold either misses an attack or reports a legitimate host. These are
-recorded — in prose here and in `sensitivity.proposal.UNSEPARABLE_BY_THRESHOLD`
-in code — so a future tuning pass does not rediscover them by fitting a
-threshold to one benign case's volume, which is what the first draft of this
-document did.
+For **nine of the twelve** tunable detectors the benign and malicious ranges
+*overlap* at the detector's own window: the loudest benign case fires at a
+threshold at or above the one the quietest attack needs, so every threshold
+either misses an attack or reports a legitimate host. These are recorded — in
+prose here and in `sensitivity.overlaps.UNSEPARABLE_BY_THRESHOLD` in code — so
+a future tuning pass does not rediscover them by fitting a threshold to one
+benign case's volume, which is what the first draft of this document did.
+`tests/unit/sensitivity/test_overlaps.py` now checks the list against the
+sweep, because this section said five for a while after the data said nine.
+
+It said five because the corpus was 49 cases. Milestone 29 took it to 110 and
+sized the new benign cases to land inside the range the attacks occupy — a
+game client out-rating a light UDP flood, a deployment run reaching more hosts
+than a contained lateral sweep, database replication leaving the estate every
+minute. Nothing about the detectors changed. A corpus whose benign cases all
+score zero cannot show a threshold costing anything, and the first one largely
+did.
+
+The figures below are the highest threshold at which each case still fires, at
+the detector's configured window, from `research/case_outcomes.csv`.
 
 | Detector | The overlap | The signal that would separate them |
 |---|---|---|
-| `BeaconingDetector` | A health check every ten seconds is as regular as a beacon and reaches the same count. | Destination reputation, or a known-good list. Not a different count. |
-| `DnsTunnelingDetector` | Encoded reputation lookups reach 75 queries a minute; the tunnel reaches 100. | A registered-domain allowlist — **built in Milestone 21**, and shipping empty. One entry for the vendor's domain closes this; the mechanism is the deliverable, the list is the operator's. |
-| `DataExfiltrationDetector` | A video call reaches 20 MB a minute; a staged archive reaches 30. | `allowed_destinations`. **Narrowed in Milestone 21**: the detector now counts only bytes that leave the estate, which removed the 50 MB nightly backup that used to be the overlap. See below. |
-| `ArpSpoofingDetector` | Duplicate-address detection after a lease renewal reaches 8 packets; a light poisoner sends 6. | MAC-to-IP mapping surveillance, which the detector's own docstring names as the thing it simplified away. The shipped threshold of 5 alerts on both and is kept: ARP poisoning is worth a false positive that one allowlist entry removes. |
-| `LateralMovementDetector` | A monitoring server polls 15 hosts; a contained lateral sweep reaches 12. | Which hosts are supposed to fan out. The shipped threshold of 20 is clean but misses the smaller sweep. |
+| `ArpSpoofingDetector` | Duplicate-address detection after a lease renewal fires up to 8; a light poisoner only up to 6. | MAC-to-IP mapping surveillance, which the detector's own docstring names as the thing it simplified away. The shipped threshold of 5 alerts on both and is kept: ARP poisoning is worth a false positive that one allowlist entry removes. |
+| `BeaconingDetector` | A metrics agent posting every thirty seconds fires up to 45; the slowest beacon only up to 12. | Destination reputation, or a known-good list. Not a different count. |
+| `DataExfiltrationDetector` | Database replication to an off-site replica fires up to 70 MB; a staged archive only up to 30 MB. | `allowed_destinations`. **Narrowed in Milestone 21**: the detector counts only bytes that leave the estate, which removed the internal nightly backup. Replication leaves by design, so what remains needs a destination rule. See below. |
+| `DnsTunnelingDetector` | Encoded reputation lookups fire up to 75 queries a minute; a quiet tunnel only up to 30. | A registered-domain allowlist — **built in Milestone 21**, and shipping empty. One entry for the vendor's domain closes this; the mechanism is the deliverable, the list is the operator's. |
+| `HttpBruteForceDetector` | An SSO portal behind an office NAT gateway fires up to 15; a slow brute force only up to 5. | Per-account failure counts, which means reading responses rather than requests. Fifty people signing in from one address is the classic cause of this false positive. |
+| `LateralMovementDetector` | A deployment run touching 26 hosts fires up to 25; a contained lateral sweep only up to 12. | Which hosts are supposed to fan out. The shipped threshold of 20 misses the smaller sweep and still catches the patch agent. |
+| `SshBruteForceDetector` | A deployment run opening a session per host fires up to 20; a slow brute force only up to 5. | The same as HTTP, and the same cause: the detector keys on the source, and automation is a source that authenticates constantly. |
+| `SynFloodDetector` | An aggressive port scan fires up to 20 at the one-second window, and so does a flood held at twenty connections a second. | Breadth over destination ports — which is the scan detectors' job. The scan is a negative sample here, however malicious it is. |
+| `UdpFloodDetector` | A real-time game client fires up to 200 datagrams a second; a moderate flood only up to 75. | Nothing in the UDP header. The honest single-source rate simply exceeds the attack's, so the threshold cannot be lowered to catch the light flood. |
+
+The three that are not here deserve a precise statement, because "separable"
+is easy to overclaim. `IcmpFloodDetector` reaches full recall with no false
+positives at its shipped configuration, and is the only detector on the grid
+that does. `SynScanDetector` and `TcpPortScanDetector` have a clean gap
+between their loudest benign case (a printer discovery, firing up to 8) and
+their quietest *firing* attack (a 25-port scan, up to 15) — but both still
+miss the slow scans, because four minutes of probing does not fit in a
+ten-second window. That is a window problem, not a threshold one.
 
 ### The two Milestone 21 closed, and how far
 
@@ -193,15 +222,16 @@ document did.
 internal file server — 50 MB, exactly the shipped threshold — was the largest
 benign case and no threshold cleared it. Bytes that never leave the estate are
 not exfiltration by any definition, so this was a rule, not a number. With
-internal destinations excluded the detector's false positives on the corpus go
-to zero, and the overlap that remains is narrower and more honest: a video
-call at 20 MB a minute against a 30 MB staged archive.
+internal destinations excluded, the internal backup and the video call both
+stopped being the problem.
 
-A threshold of 30 MB would catch both attack cases with a 1.5x margin over
-that call. It is not taken. 30 MB a minute is four megabits a second, which an
-ordinary video call or a software update reaches, and one corpus case is not
-enough evidence to bet an operator's console on. `allowed_destinations` is the
-better instrument, and it is now there to use.
+What replaced them is worse, and only visible because the corpus grew:
+database replication to an off-site replica. It leaves the estate by design,
+so the destination rule does not touch it, and it ships eighty megabytes a
+minute every minute of every day — firing up to a 70 MB threshold, against a
+staged archive that fires only up to 30 MB. No threshold between them exists.
+This is the clearest case in the document for the general claim below: the
+instrument is `allowed_destinations`, and the number cannot substitute for it.
 
 **DNS tunnelling** gained `allowed_domains`, matched on the *registered*
 domain rather than the hostname — a tunnel's whole technique is that every
