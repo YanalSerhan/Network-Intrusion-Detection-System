@@ -625,10 +625,16 @@ that existed:
 - [ ] Malformed packets: the parser records a failure and continues (it already counts failures) — demonstrate under fuzzed input that the pipeline never goes down
 - [ ] Write a short resilience document: each failure mode, the expected behaviour, and how it is verified
 
-**3. One clear architecture diagram**
+**3. One clear architecture diagram** — done, in
+[ARCHITECTURE.md](ARCHITECTURE.md#deployment).
 
-- [ ] Draw a single diagram of the whole deployed system: AWS VPC, Traffic Mirroring, the EC2 sensor and VXLAN decapsulation, the detection pipeline, FastAPI, RDS PostgreSQL, the React dashboard, and the GitHub-Actions deployment path
-- [ ] Keep it rendered and checked (the existing C4 diagrams build with mermaid-cli) and link it from the README as the first picture to open
+- [x] Draw a single diagram of the whole deployed system: AWS VPC, Traffic Mirroring, the EC2 sensor and VXLAN decapsulation, the detection pipeline, FastAPI, RDS PostgreSQL, the React dashboard, and the GitHub-Actions deployment path (`docs/diagrams/deployed-system.mmd` → `docs/images/deployed-system.svg`). The sensor's pipeline is one box in it on purpose — the picture answers *where things run*, and drawing the four stages inside it made the figure twice as wide and no clearer
+- [x] Keep it rendered and checked, and link it from the README as the first picture to open — `scripts/render_diagrams.mjs` renders it, and the claim ARCHITECTURE.md had made since it was written is now a `quality` job: it also renders every fenced mermaid block in the documentation, so a diagram that will not parse fails CI instead of appearing as an error box on GitHub
+
+Found while doing it:
+
+- [x] Catch a *stale* picture, which is worse than a missing one: the renderer stamps the source's digest into the SVG, so `tests/unit/architecture/test_diagrams.py` can check that the committed picture matches its source without a browser. Comparing rendered bytes instead would fail spuriously — text metrics differ between machines
+- [x] Correct a stale claim the new diagram sat next to: ARCHITECTURE.md's deployment section still said Milestone 17 was unimplemented and that no Dockerfile or Compose file existed
 
 **4. A short demonstration video**
 

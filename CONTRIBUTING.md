@@ -156,6 +156,8 @@ Commits are small and self-contained. Each one should leave the suite green;
 - [ ] Docstrings on new modules, classes and public functions
 - [ ] Documentation updated, including `docs/openapi.json` if the API changed
 - [ ] Golden files refreshed *and the diff read*, if detector output changed
+- [ ] `node scripts/render_diagrams.mjs` re-run and the SVG committed, if a
+      `docs/diagrams/*.mmd` changed
 
 ### Required checks
 
@@ -170,6 +172,7 @@ reason a required check never reports.
 | `tests` | `performance` | Throughput fell by an order of magnitude. |
 | `quality` | `lint`, `types` | ruff or mypy, or a lockfile that disagrees with `pyproject.toml`. |
 | `quality` | `frontend` | oxlint, the TypeScript build, or the dashboard's own tests. |
+| `quality` | `diagrams` | A mermaid diagram in the documentation no longer parses. |
 | `docker` | `build`, `stack` | The image does not build, does not run as a non-root user, or the stack does not come up. |
 | `security` | `gitleaks`, `dependency-audit` | A committed credential, or a known CVE in a dependency. |
 

@@ -76,6 +76,31 @@ jobs:
         # src/ on the command line.
         run: uv run mypy
 
+  diagrams:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Render every diagram
+        # ARCHITECTURE.md has claimed since it was written that its diagrams
+        # are checked with mermaid-cli. Until this job they were checked by
+        # someone remembering to: a mermaid block that will not parse renders
+        # as an error box on GitHub, and nobody reads a document's source to
+        # find out whether the picture arrived.
+        #
+        # --check renders into a scratch directory. Comparing the result with
+        # the committed SVG would be the obvious next step and would be wrong:
+        # text metrics differ between machines, so two correct renders of one
+        # source are not the same bytes. Staleness is caught by the digest the
+        # renderer stamps into each SVG, in the test suite, with no browser.
+        run: node scripts/render_diagrams.mjs --check
+
   frontend:
     runs-on: ubuntu-latest
     timeout-minutes: 10
