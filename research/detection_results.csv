@@ -1,0 +1,14 @@
+detector,parameter,threshold,window_seconds,true_positives,false_positives,false_negatives,true_negatives,precision,recall,false_positive_rate,f1
+ArpSpoofingDetector,gratuitous_arp_threshold,5,60.0,4,3,0,103,0.571429,1.0,0.028302,0.727273
+BeaconingDetector,connection_count_threshold,10,3600.0,6,3,0,101,0.666667,1.0,0.028846,0.8
+DataExfiltrationDetector,bytes_out_threshold,50000000,60.0,3,1,1,105,0.75,0.75,0.009434,0.75
+DnsTunnelingDetector,query_count_threshold,50,60.0,3,1,2,104,0.75,0.6,0.009524,0.666667
+HttpBruteForceDetector,connection_count_threshold,20,60.0,2,0,2,106,1.0,0.5,0.0,0.666667
+IcmpFloodDetector,icmp_count_threshold,20,1.0,4,0,0,106,1.0,1.0,0.0,1.0
+LateralMovementDetector,internal_connection_threshold,20,60.0,3,1,1,105,0.75,0.75,0.009434,0.75
+SshBruteForceDetector,connection_count_threshold,12,60.0,2,1,2,105,0.666667,0.5,0.009434,0.571429
+SuspiciousPortDetector,suspicious_ports,4,,3,1,0,106,0.75,1.0,0.009346,0.857143
+SynFloodDetector,syn_count_threshold,40,1.0,3,0,1,106,1.0,0.75,0.0,0.857143
+SynScanDetector,unique_ports_threshold,10,10.0,4,0,2,104,1.0,0.666667,0.0,0.8
+TcpPortScanDetector,unique_ports_threshold,15,10.0,8,0,2,100,1.0,0.8,0.0,0.888889
+UdpFloodDetector,udp_count_threshold,75,1.0,4,2,0,104,0.666667,1.0,0.018868,0.8

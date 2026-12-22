@@ -1,0 +1,13 @@
+# machine: Windows-11-10.0.26300-SP0; python 3.13.1; load 8340 packets from 13 captures
+measurement,stage,value,unit,samples,note
+throughput,parse,7047.775552,packets/sec,8340,0 packets the parser declined
+throughput,detect,54283.162844,packets/sec,8340,every enabled detector ingests every packet
+window_flush,detect,0.001562,seconds,1,one evaluation over the whole accumulated window
+latency_p50,detect,0.0157,ms,8340,"per packet, through the detection engine"
+latency_p95,detect,0.0376,ms,8340,"per packet, through the detection engine"
+latency_p99,detect,0.0407,ms,8340,"per packet, through the detection engine"
+latency_max,detect,0.1775,ms,8340,"per packet, through the detection engine"
+cpu_time,end_to_end,1.453125,seconds,8340,"user plus system, capture → parse → detect → evaluate"
+cpu_per_packet,end_to_end,174.235612,µs,8340,CPU time divided by packets processed
+peak_rss,end_to_end,126.726562,MiB,8340,"whole process, interpreter and Scapy included"
+rss_growth,end_to_end,0.109375,MiB,8340,"peak minus the idle process, so detector state and the packet list"

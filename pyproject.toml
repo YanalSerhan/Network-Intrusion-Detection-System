@@ -87,6 +87,9 @@ dev = [
     "mypy>=1.10.0",
     "respx>=0.21.1",
     "types-PyYAML>=6.0.12",
+    # The performance benchmark reads CPU time and resident memory through
+    # psutil; without the stubs mypy cannot check the one module that does.
+    "types-psutil>=6.0.0",
     "mutmut>=3.7.0",
     # Present transitively through half the toolchain, declared because the
     # packaging-metadata suite imports it directly: a test that depends on
@@ -98,6 +101,10 @@ dev = [
 ]
 research = [
     "jupyterlab>=4.6.3",
+    # Present transitively, declared because the performance benchmark imports
+    # it directly: a script that depends on someone else's dependency breaks
+    # when they drop it.
+    "psutil>=7.0.0",
     "matplotlib>=3.11.1",
     "nbclient>=0.11.0",
     "nbformat>=5.11.1",
